@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    @apply bg-akxe-black text-white antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Bebas Neue', Impact, sans-serif;
+    letter-spacing: 0.02em;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-akxe-blood px-6 py-3 font-semibold uppercase tracking-wider text-white shadow-lg shadow-akxe-blood/30 transition-all hover:bg-akxe-ember hover:shadow-akxe-blood/50 active:scale-95;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-6 py-3 font-semibold uppercase tracking-wider text-white backdrop-blur transition-all hover:bg-white/10;
+  }
+  .btn-silver {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-akxe-silver px-6 py-3 font-semibold uppercase tracking-wider text-akxe-black shadow-lg shadow-akxe-silver/20 transition-all hover:bg-akxe-pearl active:scale-95;
+  }
+  .card {
+    @apply rounded-xl border border-white/10 bg-akxe-coal/80 p-6 shadow-xl backdrop-blur;
+  }
+  .input,
+  .select,
+  .textarea {
+    @apply w-full rounded-md border border-white/10 bg-akxe-steel px-4 py-3 text-white placeholder-white/40 outline-none transition focus:border-akxe-blood focus:ring-2 focus:ring-akxe-blood/30;
+  }
+  .label {
+    @apply mb-1 block text-sm font-semibold uppercase tracking-wide text-white/70;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide;
+  }
+  .section-title {
+    @apply mb-2 text-4xl font-bold uppercase text-white md:text-5xl;
+  }
+  .section-eyebrow {
+    @apply mb-3 inline-flex items-center gap-2 rounded-sm border-l-2 border-akxe-blood bg-akxe-blood/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.25em] text-akxe-ember;
+  }
+  .akxe-metal {
+    @apply bg-metal-sheen bg-clip-text text-transparent;
+  }
+  .red-rule {
+    @apply h-[2px] w-12 bg-akxe-blood;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+::-webkit-scrollbar-thumb {
+  background: #1f1f1f;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b91c1c;
+}

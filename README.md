@@ -1,3 +1,4 @@
+<!-- Deployment trigger: 2026-04-30 -->
 # AKXE BJJ — Landing Page + CRM
 
 Landing page dinâmica e CRM completo para a Academia AKXE BJJ ([@akxebjj](https://www.instagram.com/akxebjj/)).

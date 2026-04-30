@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, CheckCircle2, AlertTriangle, X, Trash2 } from 'lucide-react';
+import { Plus, CheckCircle2, AlertTriangle, X, Trash2, TrendingUp } from 'lucide-react';
 import { useData } from '../../lib/hooks';
 import { updateData, uid } from '../../lib/storage';
 import type {
@@ -21,6 +21,19 @@ export default function Financial() {
     const list = filter === 'Todos' ? data.financeiro : data.financeiro.filter((f) => f.status === filter);
     return [...list].sort((a, b) => b.vencimento.localeCompare(a.vencimento));
   }, [data.financeiro, filter]);
+
+  const receitaPrevista = data.alunos
+    .filter((a) => a.status === 'Ativo')
+    .reduce((s, a) => s + a.mensalidadeValor, 0);
+
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const presencasSemana = data.presencas.filter(
+    (p) => new Date(p.data + 'T12:00:00') >= sevenDaysAgo
+  );
+  const presentes = presencasSemana.filter((p) => p.presente).length;
+  const totalPresencas = presencasSemana.length;
+  const taxaPresenca = totalPresencas === 0 ? 0 : Math.round((presentes / totalPresencas) * 100);
 
   const totalPago = data.financeiro
     .filter((f) => f.status === 'Pago')
@@ -68,6 +81,31 @@ export default function Financial() {
             <AlertTriangle size={12} className="inline" /> Atrasado
           </div>
           <div className="font-display text-3xl text-akxe-ember">{brl(totalAtrasado)}</div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="font-display text-2xl text-white">Receita prevista</h3>
+          <TrendingUp className="text-emerald-400" size={20} />
+        </div>
+        <div className="font-display text-4xl text-akxe-silver">{brl(receitaPrevista)}</div>
+        <p className="mt-1 text-xs text-white/50">Mensalidades dos alunos ativos</p>
+        <div className="mt-6 space-y-3">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-white/60">Presença da semana</span>
+            <span className="font-semibold text-white">{taxaPresenca}%</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-akxe-steel">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-akxe-silver"
+              style={{ width: `${taxaPresenca}%` }}
+            />
+          </div>
+          <div className="flex items-center gap-2 text-xs text-white/50">
+            <CheckCircle2 size={14} className="text-emerald-400" />
+            {presentes} presenças em {totalPresencas} aulas registradas
+          </div>
         </div>
       </div>
 

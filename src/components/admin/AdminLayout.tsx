@@ -22,7 +22,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const NAV = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admin/leads', label: 'Leads', icon: Inbox },
+  { to: '/admin/leads', label: 'Aula Experimental', icon: Inbox },
   { to: '/admin/students', label: 'Alunos', icon: Users },
   { to: '/admin/attendance', label: 'Presença', icon: UserCheck },
   { to: '/admin/graduation', label: 'Graduação', icon: Award },
@@ -59,7 +59,7 @@ export default function AdminLayout() {
 
   const titleMap: Record<string, string> = {
     '/admin/dashboard': 'Dashboard',
-    '/admin/leads': 'Leads',
+    '/admin/leads': 'Aula Experimental',
     '/admin/students': 'Alunos',
     '/admin/attendance': 'Controle de Presença',
     '/admin/graduation': 'Graduação',

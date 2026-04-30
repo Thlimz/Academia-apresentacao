@@ -4,8 +4,6 @@ import {
   CalendarCheck,
   AlertTriangle,
   Trophy,
-  TrendingUp,
-  CheckCircle2,
 } from 'lucide-react';
 import KpiCard from '../../components/admin/KpiCard';
 import { useData } from '../../lib/hooks';
@@ -28,20 +26,6 @@ export default function Dashboard() {
   const proximasComp = data.competicoes
     .filter((c) => c.status !== 'Encerrado')
     .sort((a, b) => a.data.localeCompare(b.data));
-  const receitaPrevista = data.alunos
-    .filter((a) => a.status === 'Ativo')
-    .reduce((s, a) => s + a.mensalidadeValor, 0);
-
-  // semana — últimos 7 dias
-  const sevenDaysAgo = new Date();
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-  const presencasSemana = data.presencas.filter(
-    (p) => new Date(p.data + 'T12:00:00') >= sevenDaysAgo
-  );
-  const presentes = presencasSemana.filter((p) => p.presente).length;
-  const total = presencasSemana.length;
-  const taxaPresenca = total === 0 ? 0 : Math.round((presentes / total) * 100);
-
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -71,12 +55,10 @@ export default function Dashboard() {
           label="Inadimplentes"
           value={inadimplentes.length}
           icon={<AlertTriangle className="text-amber-400" size={20} />}
-          hint={brl(inadimplentes.reduce((s, f) => s + f.valor, 0))}
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="card lg:col-span-2">
+      <div className="card">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="font-display text-2xl text-white">Próximas competições</h3>
             <Link
@@ -117,33 +99,6 @@ export default function Dashboard() {
               ))}
             </ul>
           )}
-        </div>
-
-        <div className="card">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-display text-2xl text-white">Receita prevista</h3>
-            <TrendingUp className="text-emerald-400" size={20} />
-          </div>
-          <div className="font-display text-4xl text-akxe-silver">{brl(receitaPrevista)}</div>
-          <p className="mt-1 text-xs text-white/50">Mensalidades dos alunos ativos</p>
-
-          <div className="mt-6 space-y-3">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-white/60">Presença da semana</span>
-              <span className="font-semibold text-white">{taxaPresenca}%</span>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-akxe-steel">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-akxe-silver"
-                style={{ width: `${taxaPresenca}%` }}
-              />
-            </div>
-            <div className="flex items-center gap-2 text-xs text-white/50">
-              <CheckCircle2 size={14} className="text-emerald-400" />
-              {presentes} presenças em {total} aulas registradas
-            </div>
-          </div>
-        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

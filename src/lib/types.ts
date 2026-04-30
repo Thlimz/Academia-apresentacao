@@ -96,6 +96,7 @@ export interface InscricaoCompeticao {
   alunoId: string;
   valor: number;
   status: StatusInscricao;
+  inscrito?: boolean;
   resultado?: string;
 }
 

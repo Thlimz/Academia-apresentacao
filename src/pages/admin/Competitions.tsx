@@ -10,13 +10,7 @@ import type {
 import { brl, dateBR } from '../../lib/format';
 
 const STATUS_COMP: StatusCompeticao[] = ['Confirmado', 'Previsto', 'Encerrado'];
-const STATUS_INSC: StatusInscricao[] = [
-  'Inscrito',
-  'Pago',
-  'Pendente',
-  'Competiu',
-  'Medalhou',
-];
+const STATUS_INSC: StatusInscricao[] = ['Pago', 'Pendente'];
 
 export default function Competitions() {
   const data = useData();
@@ -136,7 +130,7 @@ function Inscricoes({ competicao }: { competicao: Competicao }) {
       const c = d.competicoes.find((x) => x.id === competicao.id);
       if (!c) return;
       if (c.inscricoes.some((i) => i.alunoId === alunoId)) return;
-      c.inscricoes.push({ alunoId, valor, status: 'Inscrito' });
+      c.inscricoes.push({ alunoId, valor, status: 'Pendente', inscrito: false });
     });
     setAlunoId('');
   };
@@ -146,6 +140,14 @@ function Inscricoes({ competicao }: { competicao: Competicao }) {
       const c = d.competicoes.find((x) => x.id === competicao.id);
       const i = c?.inscricoes.find((y) => y.alunoId === aId);
       if (i) i.status = status;
+    });
+  };
+
+  const setInscrito = (aId: string, inscrito: boolean) => {
+    updateData((d) => {
+      const c = d.competicoes.find((x) => x.id === competicao.id);
+      const i = c?.inscricoes.find((y) => y.alunoId === aId);
+      if (i) i.inscrito = inscrito;
     });
   };
 
@@ -210,6 +212,7 @@ function Inscricoes({ competicao }: { competicao: Competicao }) {
               <tr>
                 <th className="px-3 py-2 text-left">Aluno</th>
                 <th className="px-3 py-2 text-left">Valor</th>
+                <th className="px-3 py-2 text-center">Inscrito</th>
                 <th className="px-3 py-2 text-left">Status</th>
                 <th className="px-3 py-2 text-left">Resultado</th>
                 <th></th>
@@ -224,10 +227,18 @@ function Inscricoes({ competicao }: { competicao: Competicao }) {
                       {aluno?.nomeCompleto ?? '—'}
                     </td>
                     <td className="px-3 py-2 text-white/70">{brl(i.valor)}</td>
+                    <td className="px-3 py-2 text-center">
+                      <input
+                        type="checkbox"
+                        checked={i.inscrito ?? false}
+                        onChange={(e) => setInscrito(i.alunoId, e.target.checked)}
+                        className="h-4 w-4 cursor-pointer accent-emerald-500"
+                      />
+                    </td>
                     <td className="px-3 py-2">
                       <select
                         className="select text-xs"
-                        value={i.status}
+                        value={i.status === 'Inscrito' || i.status === 'Competiu' || i.status === 'Medalhou' ? 'Pendente' : i.status}
                         onChange={(e) =>
                           setStatus(i.alunoId, e.target.value as StatusInscricao)
                         }

@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import KpiCard from '../../components/admin/KpiCard';
 import { useData } from '../../lib/hooks';
-import { brl, dateBR } from '../../lib/format';
+import { dateBR } from '../../lib/format';
 import { Link } from 'react-router-dom';
 
 export default function Dashboard() {
@@ -24,8 +24,12 @@ export default function Dashboard() {
   ).length;
   const inadimplentes = data.financeiro.filter((f) => f.status === 'Atrasado');
   const proximasComp = data.competicoes
-    .filter((c) => c.status !== 'Encerrado')
-    .sort((a, b) => a.data.localeCompare(b.data));
+    .filter((c) => {
+      const today = new Date().toISOString().slice(0, 10);
+      const fim = c.dataFim ?? c.data;
+      return today <= fim;
+    })
+    .sort((a, b) => (a.dataInicio ?? a.data).localeCompare(b.dataInicio ?? b.data));
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -82,19 +86,33 @@ export default function Dashboard() {
                     <div>
                       <div className="font-semibold text-white">{c.nome}</div>
                       <div className="text-xs text-white/50">
-                        {dateBR(c.data)} · {c.local}
+                        {(() => {
+                          const ini = c.dataInicio ?? c.data;
+                          const fim = c.dataFim ?? c.data;
+                          return ini === fim ? dateBR(ini) : `${dateBR(ini)} → ${dateBR(fim)}`;
+                        })()} · {c.local}
                       </div>
                     </div>
                   </div>
                   <span
-                    className={`badge ${
-                      c.status === 'Confirmado'
-                        ? 'bg-akxe-blood/20 text-akxe-ember'
-                        : 'bg-akxe-silver/20 text-akxe-silver'
-                    }`}
-                  >
-                    {c.status}
-                  </span>
+                     className={`badge ${
+                       (() => {
+                         const today = new Date().toISOString().slice(0, 10);
+                         const ini = c.dataInicio ?? c.data;
+                         const fim = c.dataFim ?? c.data;
+                         if (today >= ini && today <= fim) return 'bg-emerald-500/20 text-emerald-300';
+                         return 'bg-akxe-silver/20 text-akxe-silver';
+                       })()
+                     }`}
+                   >
+                     {(() => {
+                       const today = new Date().toISOString().slice(0, 10);
+                       const ini = c.dataInicio ?? c.data;
+                       const fim = c.dataFim ?? c.data;
+                       if (today >= ini && today <= fim) return 'Em andamento';
+                       return 'Previsto';
+                     })()}
+                   </span>
                 </li>
               ))}
             </ul>
@@ -150,7 +168,6 @@ export default function Dashboard() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-bold text-amber-400">{brl(f.valor)}</div>
                     <div className="text-[10px] uppercase text-amber-300">{f.status}</div>
                   </div>
                 </li>

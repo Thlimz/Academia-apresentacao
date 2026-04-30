@@ -278,7 +278,6 @@ function StudentModal({
 
   const idade = ageFromBirth(form.dataNascimento);
   const isMenor = idade !== undefined && idade < 18;
-  const isAdulto = idade !== undefined && idade >= 15;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -405,15 +404,7 @@ function StudentModal({
               value={form.dataNascimento}
               onChange={(e) => {
                 const dataNascimento = e.target.value;
-                const novaIdade = ageFromBirth(dataNascimento);
-                const novaAdulto = novaIdade !== undefined && novaIdade >= 15;
-                setForm((prev) => ({
-                  ...prev,
-                  dataNascimento,
-                  modalidades: novaAdulto
-                    ? (prev.modalidades ?? []).filter((m) => m !== 'Infantil')
-                    : prev.modalidades ?? [],
-                }));
+                setForm((prev) => ({ ...prev, dataNascimento }));
               }}
             />
           </Field>
@@ -502,42 +493,14 @@ function StudentModal({
                 );
               })}
             </div>
-            {(form.modalidades ?? []).filter((m) => m !== 'Infantil').length === 0 && (
+            {(form.modalidades ?? []).length === 0 && (
               <p className="mt-1 text-xs text-akxe-blood">Selecione ao menos uma modalidade.</p>
             )}
 
-            {/* Tag Infantil — só aparece se idade < 15 ou desconhecida */}
-            {!isAdulto && (
-              <div className="mt-3 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const current = form.modalidades ?? [];
-                    const hasInfantil = current.includes('Infantil');
-                    setForm({
-                      ...form,
-                      modalidades: hasInfantil
-                        ? current.filter((x) => x !== 'Infantil')
-                        : [...current, 'Infantil'],
-                    });
-                  }}
-                  className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                    (form.modalidades ?? []).includes('Infantil')
-                      ? 'border-sky-400 bg-sky-500/20 text-sky-300'
-                      : 'border-white/10 bg-akxe-steel/40 text-white/50 hover:border-white/30 hover:text-white'
-                  }`}
-                >
-                  <span className={`h-2 w-2 rounded-full ${(form.modalidades ?? []).includes('Infantil') ? 'bg-current' : 'bg-white/20'}`} />
-                  Infantil
-                </button>
-                <span className="text-xs text-white/40">Categoria (não conta como aula extra)</span>
-              </div>
-            )}
-
-            {(form.modalidades ?? []).filter((m) => m !== 'Infantil').length > 1 && (
+            {(form.modalidades ?? []).length > 1 && (
               <p className="mt-2 flex items-center gap-1.5 text-xs text-akxe-silver">
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-akxe-silver" />
-                Aluno pratica {(form.modalidades ?? []).filter((m) => m !== 'Infantil').length} modalidades — mensalidade é o valor total.
+                Aluno pratica {(form.modalidades ?? []).length} modalidades — mensalidade é o valor total.
               </p>
             )}
           </Field>

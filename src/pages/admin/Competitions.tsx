@@ -10,9 +10,24 @@ import type {
 } from '../../lib/types';
 import { brl, dateBR } from '../../lib/format';
 
-const STATUS_COMP: StatusCompeticao[] = ['Confirmado', 'Previsto', 'Encerrado'];
 const STATUS_INSC: StatusInscricao[] = ['Pago', 'Pendente'];
 const MODALIDADES_COMP: Modalidade[] = ['Jiu-Jitsu', 'Muay Thai'];
+
+/** Calcula o status da competição com base nas datas, ignorando o campo salvo. */
+function calcStatus(c: Pick<Competicao, 'dataInicio' | 'dataFim' | 'data'>): StatusCompeticao {
+  const today = new Date().toISOString().slice(0, 10);
+  const inicio = c.dataInicio ?? c.data;
+  const fim = c.dataFim ?? c.data;
+  if (today > fim) return 'Encerrado';
+  if (today >= inicio) return 'Em andamento';
+  return 'Previsto';
+}
+
+const STATUS_STYLE: Record<StatusCompeticao, string> = {
+  Previsto: 'bg-akxe-silver/20 text-akxe-silver',
+  'Em andamento': 'bg-emerald-500/20 text-emerald-300',
+  Encerrado: 'bg-white/10 text-white/50',
+};
 
 export default function Competitions() {
   const data = useData();
@@ -26,7 +41,11 @@ export default function Competitions() {
     });
   };
 
-  const sorted = [...data.competicoes].sort((a, b) => b.data.localeCompare(a.data));
+  const sorted = [...data.competicoes].sort((a, b) => {
+    const ai = a.dataInicio ?? a.data;
+    const bi = b.dataInicio ?? b.data;
+    return bi.localeCompare(ai);
+  });
 
   return (
     <div className="space-y-6">
@@ -46,10 +65,14 @@ export default function Competitions() {
         )}
 
         {sorted.map((c) => {
+          const status = calcStatus(c);
           const total = c.inscricoes.reduce((s, i) => s + i.valor, 0);
           const pagos = c.inscricoes
             .filter((i) => i.status === 'Pago' || i.status === 'Medalhou')
             .reduce((s, i) => s + i.valor, 0);
+
+          const inicio = c.dataInicio ?? c.data;
+          const fim = c.dataFim ?? c.data;
 
           return (
             <div key={c.id} className="card">
@@ -58,21 +81,16 @@ export default function Competitions() {
                   <div className="flex items-center gap-3">
                     <Trophy
                       className={
-                        c.status === 'Encerrado' ? 'text-white/40' : 'text-akxe-silver'
+                        status === 'Encerrado' ? 'text-white/40' : 'text-akxe-silver'
                       }
                     />
                     <h3 className="font-display text-2xl text-white">{c.nome}</h3>
-                    <span
-                      className={`badge ${
-                        c.status === 'Confirmado'
-                          ? 'bg-akxe-blood/20 text-akxe-ember'
-                          : c.status === 'Previsto'
-                          ? 'bg-akxe-silver/20 text-akxe-silver'
-                          : 'bg-white/10 text-white/50'
-                      }`}
-                    >
-                      {c.status}
+
+                    {/* Status calculado automaticamente */}
+                    <span className={`badge ${STATUS_STYLE[status]}`}>
+                      {status}
                     </span>
+
                     {c.modalidade && (
                       <span className={`badge ${
                         c.modalidade === 'Jiu-Jitsu'
@@ -83,9 +101,13 @@ export default function Competitions() {
                       </span>
                     )}
                   </div>
+
                   <div className="mt-2 flex flex-wrap gap-4 text-sm text-white/70">
                     <span className="flex items-center gap-2">
-                      <Calendar size={14} /> {dateBR(c.data)}
+                      <Calendar size={14} />
+                      {inicio === fim
+                        ? dateBR(inicio)
+                        : `${dateBR(inicio)} → ${dateBR(fim)}`}
                     </span>
                     <span className="flex items-center gap-2">
                       <MapPin size={14} /> {c.local}
@@ -104,7 +126,7 @@ export default function Competitions() {
                   >
                     {openId === c.id
                       ? 'Fechar'
-                      : c.status === 'Encerrado'
+                      : status === 'Encerrado'
                       ? <><Users size={14} className="inline mr-1" />Participantes</>
                       : 'Inscrições'}
                   </button>
@@ -118,7 +140,7 @@ export default function Competitions() {
               </div>
 
               {openId === c.id && (
-                c.status === 'Encerrado'
+                status === 'Encerrado'
                   ? <Participantes competicao={c} />
                   : <Inscricoes competicao={c} />
               )}
@@ -348,23 +370,34 @@ function Participantes({ competicao }: { competicao: Competicao }) {
 }
 
 function CreateForm({ onClose }: { onClose: () => void }) {
+  const today = new Date().toISOString().slice(0, 10);
+
   const [form, setForm] = useState({
     nome: '',
-    data: new Date().toISOString().slice(0, 10),
+    dataInicio: today,
+    dataFim: today,
     local: '',
-    status: 'Previsto' as StatusCompeticao,
     modalidade: 'Jiu-Jitsu' as Modalidade,
   });
 
+  // Status calculado ao vivo — apenas para exibição no formulário
+  const previewStatus = calcStatus({ dataInicio: form.dataInicio, dataFim: form.dataFim, data: form.dataInicio });
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (form.dataFim < form.dataInicio) {
+      alert('A data de término não pode ser anterior à data de início.');
+      return;
+    }
     updateData((d) => {
       d.competicoes.unshift({
         id: uid('cmp'),
         nome: form.nome,
-        data: form.data,
+        data: form.dataInicio,          // campo legado
+        dataInicio: form.dataInicio,
+        dataFim: form.dataFim,
         local: form.local,
-        status: form.status,
+        status: previewStatus,          // salvo como snapshot; recalculado em runtime
         modalidade: form.modalidade,
         inscricoes: [],
       });
@@ -381,6 +414,8 @@ function CreateForm({ onClose }: { onClose: () => void }) {
       >
         <X size={16} />
       </button>
+
+      {/* Nome */}
       <div className="md:col-span-2">
         <label className="label">Nome do campeonato</label>
         <input
@@ -390,6 +425,8 @@ function CreateForm({ onClose }: { onClose: () => void }) {
           onChange={(e) => setForm({ ...form, nome: e.target.value })}
         />
       </div>
+
+      {/* Modalidade */}
       <div>
         <label className="label">Modalidade</label>
         <select
@@ -402,29 +439,53 @@ function CreateForm({ onClose }: { onClose: () => void }) {
           ))}
         </select>
       </div>
+
+      {/* Status — somente leitura, calculado pelas datas */}
       <div>
         <label className="label">Status</label>
-        <select
-          className="select"
-          value={form.status}
-          onChange={(e) => setForm({ ...form, status: e.target.value as StatusCompeticao })}
-        >
-          {STATUS_COMP.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
+        <div className="flex h-[38px] items-center">
+          <span className={`badge ${STATUS_STYLE[previewStatus]}`}>
+            {previewStatus}
+          </span>
+          <span className="ml-2 text-xs text-white/40">automático</span>
+        </div>
       </div>
+
+      {/* Data de início */}
       <div>
-        <label className="label">Data</label>
+        <label className="label">Data de início</label>
         <input
           type="date"
           required
           className="input"
-          value={form.data}
-          onChange={(e) => setForm({ ...form, data: e.target.value })}
+          value={form.dataInicio}
+          onChange={(e) => {
+            const dataInicio = e.target.value;
+            setForm((prev) => ({
+              ...prev,
+              dataInicio,
+              // Garante que dataFim nunca fique antes do início
+              dataFim: prev.dataFim < dataInicio ? dataInicio : prev.dataFim,
+            }));
+          }}
         />
       </div>
-      <div className="md:col-span-3">
+
+      {/* Data de término */}
+      <div>
+        <label className="label">Data de término</label>
+        <input
+          type="date"
+          required
+          className="input"
+          min={form.dataInicio}
+          value={form.dataFim}
+          onChange={(e) => setForm({ ...form, dataFim: e.target.value })}
+        />
+      </div>
+
+      {/* Local */}
+      <div className="md:col-span-2">
         <label className="label">Local</label>
         <input
           required
@@ -433,9 +494,10 @@ function CreateForm({ onClose }: { onClose: () => void }) {
           onChange={(e) => setForm({ ...form, local: e.target.value })}
         />
       </div>
-      <div className="flex items-end">
-        <button type="submit" className="btn-primary w-full">
-          Criar
+
+      <div className="flex items-end md:col-span-4">
+        <button type="submit" className="btn-primary">
+          Criar competição
         </button>
       </div>
     </form>

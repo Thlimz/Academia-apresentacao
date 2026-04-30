@@ -81,8 +81,8 @@ export interface Presenca {
 }
 
 export type StatusCompeticao =
-  | 'Confirmado'
   | 'Previsto'
+  | 'Em andamento'
   | 'Encerrado';
 
 export type StatusInscricao =
@@ -103,9 +103,11 @@ export interface InscricaoCompeticao {
 export interface Competicao {
   id: string;
   nome: string;
-  data: string; // ISO
+  data: string;        // legado (ISO) — usar dataInicio quando disponível
+  dataInicio: string;  // ISO YYYY-MM-DD
+  dataFim: string;     // ISO YYYY-MM-DD
   local: string;
-  status: StatusCompeticao;
+  status: StatusCompeticao; // calculado em runtime; salvo apenas como fallback
   modalidade: Modalidade;
   inscricoes: InscricaoCompeticao[];
 }

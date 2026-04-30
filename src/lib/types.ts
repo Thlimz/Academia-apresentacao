@@ -15,7 +15,7 @@ export interface Lead {
   id: string;
   nome: string;
   whatsapp: string;
-  modalidade: Modalidade;
+  modalidade: Modalidade[];
   melhorHorario?: string;
   dataCadastro: string; // ISO
   origem: LeadOrigem;
@@ -106,6 +106,7 @@ export interface Competicao {
   data: string; // ISO
   local: string;
   status: StatusCompeticao;
+  modalidade: Modalidade;
   inscricoes: InscricaoCompeticao[];
 }
 

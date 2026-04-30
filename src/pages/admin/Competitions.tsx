@@ -4,6 +4,7 @@ import { useData } from '../../lib/hooks';
 import { updateData, uid } from '../../lib/storage';
 import type {
   Competicao,
+  Modalidade,
   StatusCompeticao,
   StatusInscricao,
 } from '../../lib/types';
@@ -11,6 +12,7 @@ import { brl, dateBR } from '../../lib/format';
 
 const STATUS_COMP: StatusCompeticao[] = ['Confirmado', 'Previsto', 'Encerrado'];
 const STATUS_INSC: StatusInscricao[] = ['Pago', 'Pendente'];
+const MODALIDADES_COMP: Modalidade[] = ['Jiu-Jitsu', 'Muay Thai'];
 
 export default function Competitions() {
   const data = useData();
@@ -71,6 +73,15 @@ export default function Competitions() {
                     >
                       {c.status}
                     </span>
+                    {c.modalidade && (
+                      <span className={`badge ${
+                        c.modalidade === 'Jiu-Jitsu'
+                          ? 'bg-akxe-silver/20 text-akxe-silver'
+                          : 'bg-akxe-blood/20 text-akxe-ember'
+                      }`}>
+                        {c.modalidade}
+                      </span>
+                    )}
                   </div>
                   <div className="mt-2 flex flex-wrap gap-4 text-sm text-white/70">
                     <span className="flex items-center gap-2">
@@ -180,7 +191,10 @@ function Inscricoes({ competicao }: { competicao: Competicao }) {
             <option value="">Selecione...</option>
             {data.alunos
               .filter(
-                (a) => !competicao.inscricoes.some((i) => i.alunoId === a.id)
+                (a) =>
+                  !competicao.inscricoes.some((i) => i.alunoId === a.id) &&
+                  (!competicao.modalidade ||
+                    (a.modalidades ?? []).includes(competicao.modalidade))
               )
               .map((a) => (
                 <option key={a.id} value={a.id}>
@@ -339,6 +353,7 @@ function CreateForm({ onClose }: { onClose: () => void }) {
     data: new Date().toISOString().slice(0, 10),
     local: '',
     status: 'Previsto' as StatusCompeticao,
+    modalidade: 'Jiu-Jitsu' as Modalidade,
   });
 
   const submit = (e: React.FormEvent) => {
@@ -350,6 +365,7 @@ function CreateForm({ onClose }: { onClose: () => void }) {
         data: form.data,
         local: form.local,
         status: form.status,
+        modalidade: form.modalidade,
         inscricoes: [],
       });
     });
@@ -375,14 +391,16 @@ function CreateForm({ onClose }: { onClose: () => void }) {
         />
       </div>
       <div>
-        <label className="label">Data</label>
-        <input
-          type="date"
-          required
-          className="input"
-          value={form.data}
-          onChange={(e) => setForm({ ...form, data: e.target.value })}
-        />
+        <label className="label">Modalidade</label>
+        <select
+          className="select"
+          value={form.modalidade}
+          onChange={(e) => setForm({ ...form, modalidade: e.target.value as Modalidade })}
+        >
+          {MODALIDADES_COMP.map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
       </div>
       <div>
         <label className="label">Status</label>
@@ -395,6 +413,16 @@ function CreateForm({ onClose }: { onClose: () => void }) {
             <option key={s}>{s}</option>
           ))}
         </select>
+      </div>
+      <div>
+        <label className="label">Data</label>
+        <input
+          type="date"
+          required
+          className="input"
+          value={form.data}
+          onChange={(e) => setForm({ ...form, data: e.target.value })}
+        />
       </div>
       <div className="md:col-span-3">
         <label className="label">Local</label>

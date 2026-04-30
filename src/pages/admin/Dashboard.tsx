@@ -38,7 +38,7 @@ export default function Dashboard() {
         />
         <KpiCard
           tone="gold"
-          label="Leads do mês"
+          label="Aulas Experimentais no Mês"
           value={leadsMes}
           icon={<Inbox className="text-akxe-silver" size={20} />}
           hint={`${data.leads.filter((l) => l.status === 'Novo lead').length} novos sem contato`}

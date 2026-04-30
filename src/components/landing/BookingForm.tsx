@@ -5,20 +5,34 @@ import { updateData, uid } from '../../lib/storage';
 
 const MODALIDADES: Modalidade[] = ['Jiu-Jitsu', 'Muay Thai', 'Infantil'];
 const ORIGENS: LeadOrigem[] = ['Instagram', 'Google', 'Indicação', 'Site', 'WhatsApp'];
+const DIAS = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
 
 export default function BookingForm() {
   const [form, setForm] = useState({
     nome: '',
     whatsapp: '',
-    modalidade: 'Jiu-Jitsu' as Modalidade,
-    melhorHorario: '',
+    modalidade: [] as Modalidade[],
+    diaSemana: '',
+    horario: '',
     origem: 'Site' as LeadOrigem,
   });
   const [sent, setSent] = useState(false);
 
+  const toggleModalidade = (m: Modalidade) => {
+    setForm((prev) => ({
+      ...prev,
+      modalidade: prev.modalidade.includes(m)
+        ? prev.modalidade.filter((x) => x !== m)
+        : [...prev.modalidade, m],
+    }));
+  };
+
   const handle = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.nome.trim() || !form.whatsapp.trim()) return;
+    if (!form.nome.trim() || !form.whatsapp.trim() || form.modalidade.length === 0) return;
+
+    const partes = [form.diaSemana, form.horario].filter(Boolean);
+    const melhorHorario = partes.length > 0 ? partes.join(' às ') : undefined;
 
     updateData((d) => {
       d.leads.unshift({
@@ -26,7 +40,7 @@ export default function BookingForm() {
         nome: form.nome.trim(),
         whatsapp: form.whatsapp.trim(),
         modalidade: form.modalidade,
-        melhorHorario: form.melhorHorario.trim() || undefined,
+        melhorHorario,
         dataCadastro: new Date().toISOString(),
         origem: form.origem,
         status: 'Novo lead',
@@ -39,8 +53,9 @@ export default function BookingForm() {
       setForm({
         nome: '',
         whatsapp: '',
-        modalidade: 'Jiu-Jitsu',
-        melhorHorario: '',
+        modalidade: [],
+        diaSemana: '',
+        horario: '',
         origem: 'Site',
       });
     }, 4000);
@@ -107,36 +122,57 @@ export default function BookingForm() {
                 />
               </div>
 
+              <div className="md:col-span-2">
+                <label className="label">Modalidade de interesse *</label>
+                <div className="flex flex-wrap gap-3 mt-1">
+                  {MODALIDADES.map((m) => (
+                    <label
+                      key={m}
+                      className={`flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm transition-colors ${
+                        form.modalidade.includes(m)
+                          ? 'border-akxe-blood bg-akxe-blood/20 text-white'
+                          : 'border-white/10 bg-white/5 text-white/60 hover:border-white/30'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        className="hidden"
+                        checked={form.modalidade.includes(m)}
+                        onChange={() => toggleModalidade(m)}
+                      />
+                      {m}
+                    </label>
+                  ))}
+                </div>
+              </div>
+
               <div>
-                <label className="label" htmlFor="mod">
-                  Modalidade de interesse
+                <label className="label" htmlFor="dia">
+                  Dia da semana
                 </label>
                 <select
-                  id="mod"
+                  id="dia"
                   className="select"
-                  value={form.modalidade}
-                  onChange={(e) =>
-                    setForm({ ...form, modalidade: e.target.value as Modalidade })
-                  }
+                  value={form.diaSemana}
+                  onChange={(e) => setForm({ ...form, diaSemana: e.target.value })}
                 >
-                  {MODALIDADES.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
+                  <option value="">Selecione...</option>
+                  {DIAS.map((d) => (
+                    <option key={d} value={d}>{d}</option>
                   ))}
                 </select>
               </div>
 
               <div>
                 <label className="label" htmlFor="hr">
-                  Melhor horário
+                  Horário
                 </label>
                 <input
                   id="hr"
+                  type="time"
                   className="input"
-                  value={form.melhorHorario}
-                  onChange={(e) => setForm({ ...form, melhorHorario: e.target.value })}
-                  placeholder="Ex.: Terças às 19h"
+                  value={form.horario}
+                  onChange={(e) => setForm({ ...form, horario: e.target.value })}
                 />
               </div>
 

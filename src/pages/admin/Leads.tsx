@@ -102,7 +102,7 @@ export default function Leads() {
                 <span className="badge bg-white/10 text-white/60">{lead.origem}</span>
               </div>
               <div className="mt-1 text-xs text-white/50">
-                {lead.whatsapp} · {lead.modalidade}
+                {lead.whatsapp} · {Array.isArray(lead.modalidade) ? lead.modalidade.join(', ') : lead.modalidade}
                 {lead.melhorHorario ? ` · ${lead.melhorHorario}` : ''} ·{' '}
                 {dateBR(lead.dataCadastro)}
               </div>
@@ -148,7 +148,7 @@ function NewLeadForm({ onClose }: { onClose: () => void }) {
   const [form, setForm] = useState<Omit<Lead, 'id' | 'dataCadastro' | 'status'>>({
     nome: '',
     whatsapp: '',
-    modalidade: 'Jiu-Jitsu',
+    modalidade: ['Jiu-Jitsu'] as Modalidade[],
     melhorHorario: '',
     origem: 'WhatsApp',
   });
@@ -188,17 +188,26 @@ function NewLeadForm({ onClose }: { onClose: () => void }) {
       </div>
       <div>
         <label className="label">Modalidade</label>
-        <select
-          className="select"
-          value={form.modalidade}
-          onChange={(e) =>
-            setForm({ ...form, modalidade: e.target.value as Modalidade })
-          }
-        >
+        <div className="flex flex-col gap-1 mt-1">
           {MODALIDADES.map((m) => (
-            <option key={m}>{m}</option>
+            <label key={m} className="flex items-center gap-2 text-sm text-white/70 cursor-pointer">
+              <input
+                type="checkbox"
+                className="accent-akxe-blood"
+                checked={form.modalidade.includes(m)}
+                onChange={() =>
+                  setForm({
+                    ...form,
+                    modalidade: form.modalidade.includes(m)
+                      ? form.modalidade.filter((x) => x !== m)
+                      : [...form.modalidade, m],
+                  })
+                }
+              />
+              {m}
+            </label>
           ))}
-        </select>
+        </div>
       </div>
       <div>
         <label className="label">Melhor horário</label>

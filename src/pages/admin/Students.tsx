@@ -300,12 +300,19 @@ function StudentModal({
       }
     }
 
+    // Automatização: adiciona modalidade 'Infantil' se for criança (< 12 anos)
+    const finalModalidades = [...form.modalidades];
+    if (idade !== undefined && idade < 12 && !finalModalidades.includes('Infantil')) {
+      finalModalidades.push('Infantil');
+    }
+
     updateData((d) => {
+      const updatedForm = { ...form, modalidades: finalModalidades };
       const idx = d.alunos.findIndex((a) => a.id === form.id);
       if (idx >= 0) {
-        d.alunos[idx] = form;
+        d.alunos[idx] = updatedForm;
       } else {
-        d.alunos.unshift(form);
+        d.alunos.unshift(updatedForm);
         d.financeiro.unshift({
           id: uid('fin'),
           alunoId: form.id,

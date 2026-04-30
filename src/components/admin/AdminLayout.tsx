@@ -12,6 +12,7 @@ import {
   Bell,
   LogOut,
   ShieldCheck,
+  ShoppingBag,
   X,
   CheckCircle2,
 } from 'lucide-react';
@@ -29,6 +30,7 @@ const NAV = [
   { to: '/admin/weight', label: 'Peso', icon: Scale },
   { to: '/admin/competitions', label: 'Competições', icon: Trophy },
   { to: '/admin/financial', label: 'Financeiro', icon: DollarSign },
+  { to: '/admin/loja', label: 'Loja', icon: ShoppingBag },
   { to: '/admin/users', label: 'Usuários', icon: ShieldCheck },
 ];
 
@@ -66,6 +68,7 @@ export default function AdminLayout() {
     '/admin/weight': 'Categoria de Peso',
     '/admin/competitions': 'Competições',
     '/admin/financial': 'Financeiro',
+    '/admin/loja': 'Loja',
     '/admin/users': 'Usuários',
   };
   const title = titleMap[location.pathname] ?? 'CRM';

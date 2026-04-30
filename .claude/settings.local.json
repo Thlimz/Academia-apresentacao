@@ -2,7 +2,12 @@
   "permissions": {
     "allow": [
       "Bash(npm run *)",
-      "Bash(npx tsc *)"
+      "Bash(npx tsc *)",
+      "Bash(npm install *)",
+      "Bash(cp \"C:/Users/Usuario/Documents/AntiGravity/backend/main.py\" \"C:/Users/Usuario/Documents/AntiGravity/AXKE/backend/main.py\")",
+      "Bash(cp \"C:/Users/Usuario/Documents/AntiGravity/backend/models.py\" \"C:/Users/Usuario/Documents/AntiGravity/AXKE/backend/models.py\")",
+      "Bash(cp \"C:/Users/Usuario/Documents/AntiGravity/backend/schemas.py\" \"C:/Users/Usuario/Documents/AntiGravity/AXKE/backend/schemas.py\")",
+      "Bash(echo \"\")"
     ]
   }
 }

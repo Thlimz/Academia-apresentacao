@@ -12,6 +12,7 @@ import WeightCategory from './pages/admin/WeightCategory';
 import Competitions from './pages/admin/Competitions';
 import Financial from './pages/admin/Financial';
 import Users from './pages/admin/Users';
+import Loja from './pages/admin/Loja';
 import { useAuth } from './lib/auth';
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="competitions" element={<Competitions />} />
         <Route path="financial" element={<Financial />} />
         <Route path="users" element={<Users />} />
+        <Route path="loja" element={<Loja />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

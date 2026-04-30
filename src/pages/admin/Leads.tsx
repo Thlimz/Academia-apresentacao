@@ -16,7 +16,7 @@ const STATUS: LeadStatus[] = [
 ];
 
 const ORIGENS: LeadOrigem[] = ['Instagram', 'Google', 'Indicação', 'Site', 'WhatsApp'];
-const MODALIDADES: Modalidade[] = ['Jiu-Jitsu', 'Muay Thai', 'Defesa Pessoal'];
+const MODALIDADES: Modalidade[] = ['Jiu-Jitsu', 'Muay Thai', 'Infantil'];
 
 export default function Leads() {
   const data = useData();

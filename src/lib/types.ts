@@ -1,4 +1,4 @@
-export type Modalidade = 'Jiu-Jitsu' | 'Muay Thai' | 'Defesa Pessoal';
+export type Modalidade = 'Jiu-Jitsu' | 'Muay Thai' | 'Infantil';
 
 export type LeadOrigem = 'Instagram' | 'Google' | 'Indicação' | 'Site' | 'WhatsApp';
 
@@ -56,8 +56,10 @@ export interface Aluno {
   categoriaPeso: CategoriaPeso;
   faixa: Faixa;
   grau: number; // 0-4
-  modalidade: Modalidade;
+  modalidades: Modalidade[]; // uma ou mais modalidades praticadas
+  aulasPorSemana?: number;   // quantas aulas semanais o aluno se matriculou
   responsavel?: string;
+  whatsappResponsavel?: string;
   dataInicio: string; // ISO
   status: StatusAluno;
   ultimaGraduacao?: string; // ISO
@@ -71,9 +73,11 @@ export interface Aluno {
 export interface Presenca {
   id: string;
   alunoId: string;
-  data: string; // ISO YYYY-MM-DD
+  data: string;        // ISO YYYY-MM-DD
   presente: boolean;
   modalidade: Modalidade;
+  aulasDoDia?: number; // 1 por padrão — permite registrar aulas extras no mesmo dia
+  observacao?: string; // observação livre para o dia
 }
 
 export type StatusCompeticao =

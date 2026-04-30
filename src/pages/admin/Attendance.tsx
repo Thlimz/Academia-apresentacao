@@ -1,21 +1,29 @@
 import { useMemo, useState } from 'react';
-import { Check, X, Save, Flame, AlertCircle } from 'lucide-react';
+import { Check, X, Save, Flame, AlertCircle, CalendarDays, ClipboardList } from 'lucide-react';
 import { useData } from '../../lib/hooks';
 import { updateData, uid } from '../../lib/storage';
 import type { Modalidade } from '../../lib/types';
 import { dateBR } from '../../lib/format';
+import AttendanceCalendar from '../../components/admin/AttendanceCalendar';
 
 export default function Attendance() {
   const data = useData();
   const today = new Date().toISOString().slice(0, 10);
-  const [date, setDate] = useState(today);
+  const [tab, setTab]               = useState<'chamada' | 'calendario'>('chamada');
+  const [date, setDate]             = useState(today);
   const [modalidade, setModalidade] = useState<Modalidade>('Jiu-Jitsu');
-  const [draft, setDraft] = useState<Record<string, boolean>>({});
+  const [draft, setDraft]           = useState<Record<string, boolean>>({});
+
+  /** true quando a data selecionada cai num Sáb (6) ou Dom (0) */
+  const isWeekend = (() => {
+    const dow = new Date(date + 'T12:00:00').getDay();
+    return dow === 0 || dow === 6;
+  })();
 
   const alunos = useMemo(
     () =>
       data.alunos
-        .filter((a) => a.status === 'Ativo' && a.modalidade === modalidade)
+        .filter((a) => a.status === 'Ativo' && (a.modalidades ?? []).includes(modalidade))
         .sort((a, b) => a.nomeCompleto.localeCompare(b.nomeCompleto)),
     [data.alunos, modalidade]
   );
@@ -59,6 +67,8 @@ export default function Attendance() {
     data.presencas.forEach((p) => {
       const d = new Date(p.data + 'T12:00:00');
       if (d < cutoff) return;
+      const dow = d.getDay();
+      if (dow === 0 || dow === 6) return; // ignora fins de semana
       counts[p.alunoId] = counts[p.alunoId] ?? { total: 0, presentes: 0 };
       counts[p.alunoId].total++;
       if (p.presente) counts[p.alunoId].presentes++;
@@ -78,6 +88,10 @@ export default function Attendance() {
     const lastSeen: Record<string, string> = {};
     data.presencas
       .filter((p) => p.presente)
+      .filter((p) => {
+        const dow = new Date(p.data + 'T12:00:00').getDay();
+        return dow !== 0 && dow !== 6; // apenas dias úteis
+      })
       .forEach((p) => {
         if (!lastSeen[p.alunoId] || p.data > lastSeen[p.alunoId]) {
           lastSeen[p.alunoId] = p.data;
@@ -93,7 +107,38 @@ export default function Attendance() {
   }, [data.alunos, data.presencas]);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="space-y-6">
+
+      {/* ── Abas ─────────────────────────────────────────────────────────── */}
+      <div className="flex gap-2 rounded-xl border border-white/10 bg-akxe-steel/30 p-1 w-fit">
+        <button
+          onClick={() => setTab('chamada')}
+          className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            tab === 'chamada'
+              ? 'bg-akxe-blood text-white shadow shadow-akxe-blood/30'
+              : 'text-white/60 hover:text-white'
+          }`}
+        >
+          <ClipboardList size={16} /> Chamada
+        </button>
+        <button
+          onClick={() => setTab('calendario')}
+          className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            tab === 'calendario'
+              ? 'bg-akxe-blood text-white shadow shadow-akxe-blood/30'
+              : 'text-white/60 hover:text-white'
+          }`}
+        >
+          <CalendarDays size={16} /> Calendário de Presença
+        </button>
+      </div>
+
+      {/* ── Aba Calendário ───────────────────────────────────────────────── */}
+      {tab === 'calendario' && <AttendanceCalendar />}
+
+      {/* ── Aba Chamada ──────────────────────────────────────────────────── */}
+      {tab === 'chamada' && (
+      <div className="grid gap-6 lg:grid-cols-3">
       <div className="card lg:col-span-2">
         <div className="mb-4 flex flex-wrap items-end gap-3">
           <div>
@@ -102,7 +147,10 @@ export default function Attendance() {
               type="date"
               className="input"
               value={date}
+              max={today}
               onChange={(e) => {
+                // bloqueia datas futuras mesmo se digitadas manualmente
+                if (e.target.value > today) return;
                 setDate(e.target.value);
                 setDraft({});
               }}
@@ -120,13 +168,28 @@ export default function Attendance() {
             >
               <option>Jiu-Jitsu</option>
               <option>Muay Thai</option>
-              <option>Defesa Pessoal</option>
+              <option>Infantil</option>
             </select>
           </div>
-          <button onClick={save} className="btn-primary ml-auto">
+          <button
+            onClick={save}
+            disabled={isWeekend}
+            className="btn-primary ml-auto disabled:opacity-40 disabled:cursor-not-allowed"
+          >
             <Save size={16} /> Salvar chamada
           </button>
         </div>
+
+        {/* Aviso de fim de semana */}
+        {isWeekend && (
+          <div className="mb-4 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
+            <span className="mt-0.5">⚠️</span>
+            <span>
+              <strong>Fim de semana.</strong> Dias de aula são apenas de <strong>Segunda a Sexta</strong>.
+              Selecione um dia útil para registrar a chamada.
+            </span>
+          </div>
+        )}
 
         <div className="overflow-hidden rounded-lg border border-white/5">
           <table className="w-full text-sm">
@@ -261,6 +324,8 @@ export default function Attendance() {
           )}
         </div>
       </div>
+    </div>
+      )}
     </div>
   );
 }

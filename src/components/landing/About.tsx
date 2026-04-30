@@ -8,9 +8,9 @@ export default function About() {
           <div className="relative">
             <div className="absolute -inset-2 rounded-2xl bg-gradient-to-br from-akxe-silver/30 to-akxe-blood/30 blur-2xl" />
             <img
-              src="https://images.unsplash.com/photo-1583500178690-f7fd39ed44b9?auto=format&fit=crop&w=900&q=80"
-              alt="Mestre"
-              className="relative w-full rounded-2xl border border-white/10 object-cover"
+              src="/helio_gracie_red_belt.jpg"
+              alt="Mestre AKXE — Faixa Preta"
+              className="relative w-full rounded-2xl border border-white/10 object-cover object-top"
               style={{ aspectRatio: '4/5' }}
             />
             <div className="absolute -bottom-6 -right-6 hidden rounded-2xl border border-akxe-silver/30 bg-akxe-coal p-6 shadow-2xl md:block">

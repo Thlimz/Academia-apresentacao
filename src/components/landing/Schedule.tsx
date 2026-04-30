@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Baby, User, Users, Zap } from 'lucide-react';
+import { Baby, Users, Zap } from 'lucide-react';
 
 const TURMAS = [
   {
@@ -24,16 +24,6 @@ const TURMAS = [
       { dia: 'Quarta', horarios: ['18:00 — Iniciante', '19:30 — Avançado'] },
       { dia: 'Sexta', horarios: ['18:00 — Técnica', '19:30 — Sparring'] },
       { dia: 'Sábado', horarios: ['08:00 — Condicionamento'] },
-    ],
-  },
-  {
-    id: 'def',
-    nome: 'Defesa Pessoal',
-    icon: <User className="text-akxe-silver" />,
-    grade: [
-      { dia: 'Terça', horarios: ['17:00 — Feminino'] },
-      { dia: 'Quinta', horarios: ['17:00 — Feminino'] },
-      { dia: 'Sábado', horarios: ['11:00 — Aberta'] },
     ],
   },
   {

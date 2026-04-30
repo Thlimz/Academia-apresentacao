@@ -73,7 +73,7 @@ export default function WeightCategory() {
               <div>
                 <h3 className="font-display text-3xl text-white">{aluno.nomeCompleto}</h3>
                 <p className="text-sm text-white/60">
-                  {aluno.faixa} {aluno.grau}º · {aluno.modalidade}
+                  {aluno.faixa} {aluno.grau}º · {(aluno.modalidades ?? []).join(' · ')}
                 </p>
               </div>
               <button onClick={() => addPesagem(aluno.id)} className="btn-primary">

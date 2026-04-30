@@ -1,3 +1,18 @@
+import type { CategoriaPeso } from './types';
+
+/** Retorna a categoria de peso do BJJ baseada no peso em kg */
+export function pesoParaCategoria(peso: number): CategoriaPeso {
+  if (peso <= 57) return 'Galo';
+  if (peso <= 61) return 'Pluma';
+  if (peso <= 66) return 'Pena';
+  if (peso <= 70) return 'Leve';
+  if (peso <= 77) return 'Médio';
+  if (peso <= 85) return 'Meio-Pesado';
+  if (peso <= 94) return 'Pesado';
+  if (peso <= 120) return 'Super-Pesado';
+  return 'Pesadíssimo';
+}
+
 export function brl(value: number): string {
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }

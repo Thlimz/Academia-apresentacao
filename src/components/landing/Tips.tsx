@@ -9,23 +9,23 @@ const VIDEOS = [
       'https://images.unsplash.com/photo-1512314889357-e157c22f938d?auto=format&fit=crop&w=900&q=80',
   },
   {
-    titulo: 'Defesa contra agarrão',
-    descricao: 'Técnica de escape contra agarrão pelo pescoço — defesa pessoal.',
-    nivel: 'Defesa pessoal',
-    thumb:
-      'https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?auto=format&fit=crop&w=900&q=80',
-  },
-  {
     titulo: 'Passagem de guarda 100kg',
     descricao: 'Como passar a guarda fechada com pressão e timing.',
     nivel: 'Intermediário',
     thumb:
-      'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?auto=format&fit=crop&w=900&q=80',
   },
   {
     titulo: 'Kimura do guard',
     descricao: 'Setup detalhado da kimura partindo da meia-guarda.',
     nivel: 'Avançado',
+    thumb:
+      'https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    titulo: 'Tesoura para as costas',
+    descricao: 'Raspagem clássica do Jiu-Jitsu — eficiente em todos os níveis.',
+    nivel: 'Infantil',
     thumb:
       'https://images.unsplash.com/photo-1593079831268-3381b0db4a77?auto=format&fit=crop&w=900&q=80',
   },
@@ -40,7 +40,7 @@ export default function Tips() {
             <span className="section-eyebrow">Conteúdo do Mestre</span>
             <h2 className="section-title">Dicas e técnicas</h2>
             <p className="max-w-xl text-white/70">
-              Vídeos curtos com técnicas básicas, defesa pessoal e posições ensinadas pelo
+              Vídeos curtos com técnicas básicas e posições ensinadas pelo
               professor.
             </p>
           </div>

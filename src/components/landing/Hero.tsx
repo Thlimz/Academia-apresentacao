@@ -51,7 +51,7 @@ export default function Hero() {
             <br />
             <span className="text-white/90">Muay Thai &amp;</span>
             <br />
-            <span className="text-white">Defesa Pessoal</span>
+            <span className="text-white">Infantil</span>
           </h1>
           <p className="mb-8 max-w-lg text-lg text-white/80">
             Treine com uma equipe profissional. Da primeira aula à faixa preta —

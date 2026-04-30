@@ -3,7 +3,7 @@ import { CheckCircle2, Send } from 'lucide-react';
 import type { LeadOrigem, Modalidade } from '../../lib/types';
 import { updateData, uid } from '../../lib/storage';
 
-const MODALIDADES: Modalidade[] = ['Jiu-Jitsu', 'Muay Thai', 'Defesa Pessoal'];
+const MODALIDADES: Modalidade[] = ['Jiu-Jitsu', 'Muay Thai', 'Infantil'];
 const ORIGENS: LeadOrigem[] = ['Instagram', 'Google', 'Indicação', 'Site', 'WhatsApp'];
 
 export default function BookingForm() {

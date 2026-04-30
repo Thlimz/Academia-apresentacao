@@ -10,7 +10,7 @@ export default function Footer() {
           <div>
             <Logo />
             <p className="mt-4 text-sm text-white/60">
-              Equipe profissional de Jiu-Jitsu, Muay Thai e Defesa Pessoal. Disciplina,
+              Equipe profissional de Jiu-Jitsu, Muay Thai e Infantil. Disciplina,
               técnica e família.
             </p>
           </div>
@@ -19,7 +19,7 @@ export default function Footer() {
             <h4 className="mb-4 font-display text-xl text-akxe-silver">Endereço</h4>
             <p className="flex items-start gap-2 text-sm text-white/70">
               <MapPin size={16} className="mt-0.5 shrink-0 text-akxe-blood" />
-              Rua Exemplo, 1234<br />Vila Madalena — SP
+              Estr. do Rio Grande, 1579<br />Taquara — Rio de Janeiro / RJ<br />CEP 22720-011
             </p>
           </div>
 

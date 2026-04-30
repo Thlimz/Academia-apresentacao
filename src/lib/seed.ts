@@ -56,6 +56,13 @@ function buildSeed(): AppData {
     d.setDate(d.getDate() + n);
     return iso(d);
   };
+  /** Retorna o dia útil (Seg–Sex) mais próximo, n dias atrás */
+  const weekdayAgo = (n: number) => {
+    const d = new Date(today);
+    d.setDate(d.getDate() - n);
+    while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1);
+    return iso(d);
+  };
 
   const aluno1 = uid('alu');
   const aluno2 = uid('alu');
@@ -79,7 +86,7 @@ function buildSeed(): AppData {
         id: uid('lead'),
         nome: 'Mariana Souza',
         whatsapp: '(11) 99887-2211',
-        modalidade: 'Defesa Pessoal',
+        modalidade: 'Muay Thai',
         melhorHorario: 'Sábado manhã',
         dataCadastro: daysAgo(5),
         origem: 'Google',
@@ -106,7 +113,7 @@ function buildSeed(): AppData {
         categoriaPeso: 'Médio',
         faixa: 'Roxa',
         grau: 2,
-        modalidade: 'Jiu-Jitsu',
+        modalidades: ['Jiu-Jitsu'],
         dataInicio: '2021-03-15',
         status: 'Ativo',
         ultimaGraduacao: daysAgo(120),
@@ -128,7 +135,7 @@ function buildSeed(): AppData {
         categoriaPeso: 'Pena',
         faixa: 'Azul',
         grau: 3,
-        modalidade: 'Jiu-Jitsu',
+        modalidades: ['Jiu-Jitsu'],
         dataInicio: '2022-08-01',
         status: 'Ativo',
         ultimaGraduacao: daysAgo(60),
@@ -145,7 +152,7 @@ function buildSeed(): AppData {
         categoriaPeso: 'Pesado',
         faixa: 'Marrom',
         grau: 1,
-        modalidade: 'Jiu-Jitsu',
+        modalidades: ['Jiu-Jitsu'],
         dataInicio: '2018-02-20',
         status: 'Ativo',
         ultimaGraduacao: daysAgo(200),
@@ -162,7 +169,7 @@ function buildSeed(): AppData {
         categoriaPeso: 'Galo',
         faixa: 'Amarela',
         grau: 1,
-        modalidade: 'Jiu-Jitsu',
+        modalidades: ['Jiu-Jitsu'],
         responsavel: 'Aline Lima',
         dataInicio: '2023-04-05',
         status: 'Ativo',
@@ -178,7 +185,7 @@ function buildSeed(): AppData {
         categoriaPeso: 'Pluma',
         faixa: 'Branca',
         grau: 4,
-        modalidade: 'Muay Thai',
+        modalidades: ['Muay Thai'],
         dataInicio: '2024-09-10',
         status: 'Ativo',
         mensalidadeValor: 200,
@@ -186,13 +193,13 @@ function buildSeed(): AppData {
       },
     ],
     presencas: [
-      { id: uid('p'), alunoId: aluno1, data: daysAgo(1), presente: true, modalidade: 'Jiu-Jitsu' },
-      { id: uid('p'), alunoId: aluno2, data: daysAgo(1), presente: true, modalidade: 'Jiu-Jitsu' },
-      { id: uid('p'), alunoId: aluno3, data: daysAgo(1), presente: false, modalidade: 'Jiu-Jitsu' },
-      { id: uid('p'), alunoId: aluno1, data: daysAgo(3), presente: true, modalidade: 'Jiu-Jitsu' },
-      { id: uid('p'), alunoId: aluno2, data: daysAgo(3), presente: true, modalidade: 'Jiu-Jitsu' },
-      { id: uid('p'), alunoId: aluno4, data: daysAgo(2), presente: true, modalidade: 'Jiu-Jitsu' },
-      { id: uid('p'), alunoId: aluno5, data: daysAgo(2), presente: true, modalidade: 'Muay Thai' },
+      { id: uid('p'), alunoId: aluno1, data: weekdayAgo(1), presente: true,  modalidade: 'Jiu-Jitsu' },
+      { id: uid('p'), alunoId: aluno2, data: weekdayAgo(1), presente: true,  modalidade: 'Jiu-Jitsu' },
+      { id: uid('p'), alunoId: aluno3, data: weekdayAgo(1), presente: false, modalidade: 'Jiu-Jitsu' },
+      { id: uid('p'), alunoId: aluno1, data: weekdayAgo(3), presente: true,  modalidade: 'Jiu-Jitsu' },
+      { id: uid('p'), alunoId: aluno2, data: weekdayAgo(3), presente: true,  modalidade: 'Jiu-Jitsu' },
+      { id: uid('p'), alunoId: aluno4, data: weekdayAgo(2), presente: true,  modalidade: 'Jiu-Jitsu' },
+      { id: uid('p'), alunoId: aluno5, data: weekdayAgo(2), presente: true,  modalidade: 'Muay Thai' },
     ],
     competicoes: [
       {

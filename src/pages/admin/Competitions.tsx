@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trophy, MapPin, Calendar, Trash2, X } from 'lucide-react';
+import { Plus, Trophy, MapPin, Calendar, Trash2, X, Users } from 'lucide-react';
 import { useData } from '../../lib/hooks';
 import { updateData, uid } from '../../lib/storage';
 import type {
@@ -97,7 +97,11 @@ export default function Competitions() {
                     onClick={() => setOpenId(openId === c.id ? null : c.id)}
                     className="btn-ghost text-xs"
                   >
-                    {openId === c.id ? 'Fechar' : 'Inscrições'}
+                    {openId === c.id
+                      ? 'Fechar'
+                      : c.status === 'Encerrado'
+                      ? <><Users size={14} className="inline mr-1" />Participantes</>
+                      : 'Inscrições'}
                   </button>
                   <button
                     onClick={() => remove(c.id)}
@@ -108,7 +112,11 @@ export default function Competitions() {
                 </div>
               </div>
 
-              {openId === c.id && <Inscricoes competicao={c} />}
+              {openId === c.id && (
+                c.status === 'Encerrado'
+                  ? <Participantes competicao={c} />
+                  : <Inscricoes competicao={c} />
+              )}
             </div>
           );
         })}
@@ -244,6 +252,64 @@ function Inscricoes({ competicao }: { competicao: Competicao }) {
                       >
                         <Trash2 size={14} />
                       </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Participantes({ competicao }: { competicao: Competicao }) {
+  const data = useData();
+
+  return (
+    <div className="mt-4 border-t border-white/10 pt-4">
+      <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/40">
+        <Users size={13} /> {competicao.inscricoes.length} participante(s)
+      </h4>
+
+      {competicao.inscricoes.length === 0 ? (
+        <p className="text-sm text-white/50">Nenhum participante registrado.</p>
+      ) : (
+        <div className="overflow-hidden rounded-lg border border-white/5">
+          <table className="w-full text-sm">
+            <thead className="bg-akxe-steel text-xs uppercase tracking-wider text-white/60">
+              <tr>
+                <th className="px-3 py-2 text-left">Aluno</th>
+                <th className="px-3 py-2 text-left">Valor</th>
+                <th className="px-3 py-2 text-left">Status</th>
+                <th className="px-3 py-2 text-left">Resultado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {competicao.inscricoes.map((i) => {
+                const aluno = data.alunos.find((a) => a.id === i.alunoId);
+                return (
+                  <tr key={i.alunoId} className="border-t border-white/5">
+                    <td className="px-3 py-2 font-semibold text-white">
+                      {aluno?.nomeCompleto ?? '—'}
+                    </td>
+                    <td className="px-3 py-2 text-white/70">{brl(i.valor)}</td>
+                    <td className="px-3 py-2">
+                      <span
+                        className={`badge ${
+                          i.status === 'Medalhou'
+                            ? 'bg-amber-500/20 text-amber-400'
+                            : i.status === 'Competiu'
+                            ? 'bg-emerald-500/20 text-emerald-400'
+                            : 'bg-white/10 text-white/50'
+                        }`}
+                      >
+                        {i.status}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-white/70">
+                      {i.resultado ?? '—'}
                     </td>
                   </tr>
                 );

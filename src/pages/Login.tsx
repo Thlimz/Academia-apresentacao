@@ -1,13 +1,12 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowRight, Lock, User as UserIcon, AlertCircle } from 'lucide-react';
-import { LOGIN_HINT, LOGIN_PATTERN, login, useAuth } from '../lib/auth';
+import { LOGIN_HINT, LOGIN_PATTERN, login, logout } from '../lib/auth';
 import { LogoImage } from '../components/Logo';
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const currentUser = useAuth();
   const [form, setForm] = useState({ login: '', senha: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -15,9 +14,11 @@ export default function Login() {
   const from =
     (location.state as { from?: string } | null)?.from ?? '/admin/dashboard';
 
-  if (currentUser) {
-    navigate(from, { replace: true });
-  }
+  // Sempre destrói a sessão ao carregar a página de login
+  // Garante que login e senha sejam obrigatórios a cada acesso
+  useEffect(() => {
+    logout();
+  }, []);
 
   const handle = async (e: FormEvent) => {
     e.preventDefault();

@@ -17,6 +17,50 @@
     font-family: 'Bebas Neue', Impact, sans-serif;
     letter-spacing: 0.02em;
   }
+
+  /* ── Cursores globais para elementos interativos ── */
+  button,
+  [role="button"],
+  a,
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+
+  select {
+    cursor: pointer;
+  }
+
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="time"],
+  input[type="month"],
+  input[type="week"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="color"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="number"],
+  textarea {
+    cursor: text;
+  }
+
+  /* Desabilita cursor padrão em elementos desabilitados */
+  [disabled],
+  [aria-disabled="true"] {
+    cursor: not-allowed !important;
+    opacity: 0.5;
+  }
 }
 
 @layer components {
@@ -36,6 +80,9 @@
   .select,
   .textarea {
     @apply w-full rounded-md border border-white/10 bg-akxe-steel px-4 py-3 text-white placeholder-white/40 outline-none transition focus:border-akxe-blood focus:ring-2 focus:ring-akxe-blood/30;
+  }
+  .select {
+    cursor: pointer;
   }
   .label {
     @apply mb-1 block text-sm font-semibold uppercase tracking-wide text-white/70;

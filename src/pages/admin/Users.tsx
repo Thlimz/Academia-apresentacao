@@ -19,6 +19,15 @@ export default function Users() {
   const [editing, setEditing] = useState<Usuario | null>(null);
   const [creating, setCreating] = useState(false);
 
+  if (me?.role !== 'admin') {
+    return (
+      <div className="card flex flex-col items-center gap-4 py-20 text-center">
+        <ShieldCheck size={44} className="text-white/20" />
+        <p className="text-white/50">Acesso restrito a administradores.</p>
+      </div>
+    );
+  }
+
   const adminsAtivos = data.usuarios.filter(
     (u) => u.role === 'admin' && u.ativo
   ).length;

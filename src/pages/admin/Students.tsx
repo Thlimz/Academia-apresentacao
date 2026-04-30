@@ -9,7 +9,7 @@ import type {
   Modalidade,
   StatusAluno,
 } from '../../lib/types';
-import { ageFromBirth, brl, dateBR } from '../../lib/format';
+import { ageFromBirth, brl, dateBR, pesoParaCategoria } from '../../lib/format';
 
 const FAIXAS: Faixa[] = [
   'Branca',
@@ -33,8 +33,26 @@ const CATEGORIAS: CategoriaPeso[] = [
   'Super-Pesado',
   'Pesadíssimo',
 ];
-const MODALIDADES: Modalidade[] = ['Jiu-Jitsu', 'Muay Thai', 'Defesa Pessoal'];
+const MODALIDADES: Modalidade[] = ['Jiu-Jitsu', 'Muay Thai', 'Infantil'];
 const STATUS: StatusAluno[] = ['Ativo', 'Pausado', 'Cancelado'];
+
+/** Retorna a próxima data de vencimento (YYYY-MM-DD) para o dia do mês informado */
+function proximoVencimento(dia: number): string {
+  const now = new Date();
+  let year = now.getFullYear();
+  let month = now.getMonth();
+
+  const clamp = (y: number, m: number) =>
+    Math.min(dia, new Date(y, m + 1, 0).getDate());
+
+  const candidato = new Date(year, month, clamp(year, month));
+  if (candidato >= now) return candidato.toISOString().slice(0, 10);
+
+  // Já passou: próximo mês
+  month++;
+  if (month > 11) { month = 0; year++; }
+  return new Date(year, month, clamp(year, month)).toISOString().slice(0, 10);
+}
 
 const FAIXA_COLOR: Record<Faixa, string> = {
   Branca: 'bg-white text-black',
@@ -117,7 +135,14 @@ export default function Students() {
                 className="border-t border-white/5 transition hover:bg-akxe-steel/40"
               >
                 <td className="px-4 py-3">
-                  <div className="font-semibold text-white">{a.nomeCompleto}</div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-white">{a.nomeCompleto}</span>
+                    {(ageFromBirth(a.dataNascimento) ?? 99) < 12 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                        🧒 Criança
+                      </span>
+                    )}
+                  </div>
                   <div className="text-xs text-white/50">
                     {a.whatsapp} · {ageFromBirth(a.dataNascimento)} anos
                     {a.responsavel ? ` · resp. ${a.responsavel}` : ''}
@@ -130,13 +155,33 @@ export default function Students() {
                     {a.faixa} {a.grau}º
                   </span>
                 </td>
-                <td className="px-4 py-3 text-white/80">{a.modalidade}</td>
+                <td className="px-4 py-3">
+                  <div className="flex flex-wrap gap-1">
+                    {(a.modalidades ?? []).map((m) => (
+                      <span
+                        key={m}
+                        className={`badge text-[10px] ${
+                          m === 'Jiu-Jitsu'
+                            ? 'bg-akxe-silver/20 text-akxe-silver'
+                            : m === 'Muay Thai'
+                            ? 'bg-akxe-blood/20 text-akxe-ember'
+                            : 'bg-sky-500/20 text-sky-300'
+                        }`}
+                      >
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                </td>
                 <td className="px-4 py-3 text-white/80">
                   {a.peso} kg · <span className="text-white/50">{a.categoriaPeso}</span>
                 </td>
                 <td className="px-4 py-3 text-white/80">
                   {brl(a.mensalidadeValor)}
-                  <div className="text-xs text-white/50">vence dia {a.diaVencimento}</div>
+                  <div className="text-xs text-white/50">
+                    vence dia {a.diaVencimento}
+                    {a.aulasPorSemana ? ` · ${a.aulasPorSemana}×/semana` : ''}
+                  </div>
                 </td>
                 <td className="px-4 py-3">
                   <span
@@ -221,8 +266,9 @@ function StudentModal({
       categoriaPeso: 'Médio',
       faixa: 'Branca',
       grau: 0,
-      modalidade: 'Jiu-Jitsu',
+      modalidades: ['Jiu-Jitsu'],
       responsavel: '',
+      whatsappResponsavel: '',
       dataInicio: new Date().toISOString().slice(0, 10),
       status: 'Ativo',
       mensalidadeValor: 220,
@@ -230,12 +276,48 @@ function StudentModal({
     }
   );
 
+  // Calcula se o aluno é menor de 18 com base na data de nascimento
+  const idade = ageFromBirth(form.dataNascimento);
+  const isMenor = idade !== undefined && idade < 18;
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Validação extra: modalidades obrigatórias
+    if ((form.modalidades ?? []).length === 0) {
+      alert('Selecione ao menos uma modalidade.');
+      return;
+    }
+
+    // Validação extra: responsável obrigatório se menor de 18
+    if (isMenor) {
+      if (!form.responsavel?.trim()) {
+        alert('Aluno menor de 18 anos: o nome do responsável é obrigatório.');
+        return;
+      }
+      if (!form.whatsappResponsavel?.trim()) {
+        alert('Aluno menor de 18 anos: o WhatsApp do responsável é obrigatório.');
+        return;
+      }
+    }
+
     updateData((d) => {
       const idx = d.alunos.findIndex((a) => a.id === form.id);
-      if (idx >= 0) d.alunos[idx] = form;
-      else d.alunos.unshift(form);
+      if (idx >= 0) {
+        d.alunos[idx] = form;
+      } else {
+        d.alunos.unshift(form);
+        d.financeiro.unshift({
+          id: uid('fin'),
+          alunoId: form.id,
+          alunoNome: form.nomeCompleto,
+          tipo: 'Mensalidade',
+          descricao: 'Mensalidade do mês',
+          valor: form.mensalidadeValor,
+          vencimento: proximoVencimento(form.diaVencimento),
+          status: 'Pendente',
+        });
+      }
     });
     onClose();
   };
@@ -257,24 +339,65 @@ function StudentModal({
           {aluno ? 'Editar aluno' : 'Novo aluno'}
         </h3>
 
+        {/* Banner de aviso para menores */}
+        {isMenor && (
+          <div className="mb-5 flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
+            <span className="mt-0.5 text-base">⚠️</span>
+            <div>
+              <strong>Aluno menor de {idade} anos.</strong> O nome e o WhatsApp do
+              responsável são <strong>obrigatórios</strong> para concluir o cadastro.
+            </div>
+          </div>
+        )}
+
         <div className="grid gap-4 md:grid-cols-2">
+
+          {/* 1. Nome completo */}
           <Field label="Nome completo" full>
             <input
               required
               className="input"
+              placeholder="Nome completo do aluno"
               value={form.nomeCompleto}
               onChange={(e) => setForm({ ...form, nomeCompleto: e.target.value })}
             />
           </Field>
-          <Field label="WhatsApp">
+
+          {/* 2. Nome do Responsável */}
+          <Field label={isMenor ? 'Nome do Responsável *' : 'Nome do Responsável'}>
+            <input
+              required={isMenor}
+              className={`input ${isMenor && !form.responsavel?.trim() ? 'border-amber-500/60 focus:border-amber-400 focus:ring-amber-400/30' : ''}`}
+              placeholder={isMenor ? 'Obrigatório para menores de 18' : 'Somente se menor de idade'}
+              value={form.responsavel ?? ''}
+              onChange={(e) => setForm({ ...form, responsavel: e.target.value })}
+            />
+          </Field>
+
+          {/* 3. WhatsApp do aluno */}
+          <Field label="WhatsApp do Aluno">
             <input
               required
               className="input"
+              placeholder="(21) 99999-9999"
               value={form.whatsapp}
               onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
             />
           </Field>
-          <Field label="Data de nascimento">
+
+          {/* 4. WhatsApp do Responsável */}
+          <Field label={isMenor ? 'WhatsApp do Responsável *' : 'WhatsApp do Responsável'}>
+            <input
+              required={isMenor}
+              className={`input ${isMenor && !form.whatsappResponsavel?.trim() ? 'border-amber-500/60 focus:border-amber-400 focus:ring-amber-400/30' : ''}`}
+              placeholder={isMenor ? 'Obrigatório para menores de 18' : 'Somente se menor de idade'}
+              value={form.whatsappResponsavel ?? ''}
+              onChange={(e) => setForm({ ...form, whatsappResponsavel: e.target.value })}
+            />
+          </Field>
+
+          {/* 5. Data de Nascimento */}
+          <Field label="Data de Nascimento">
             <input
               type="date"
               className="input"
@@ -282,15 +405,25 @@ function StudentModal({
               onChange={(e) => setForm({ ...form, dataNascimento: e.target.value })}
             />
           </Field>
+
+          {/* 6. Peso */}
           <Field label="Peso (kg)">
             <input
               type="number"
               step="0.1"
               className="input"
               value={form.peso}
-              onChange={(e) => setForm({ ...form, peso: parseFloat(e.target.value) })}
+              onChange={(e) => {
+                const peso = parseFloat(e.target.value);
+                setForm({
+                  ...form,
+                  peso,
+                  categoriaPeso: isNaN(peso) ? form.categoriaPeso : pesoParaCategoria(peso),
+                });
+              }}
             />
           </Field>
+
           <Field label="Categoria">
             <select
               className="select"
@@ -304,6 +437,7 @@ function StudentModal({
               ))}
             </select>
           </Field>
+
           <Field label="Faixa">
             <select
               className="select"
@@ -315,6 +449,7 @@ function StudentModal({
               ))}
             </select>
           </Field>
+
           <Field label="Grau">
             <input
               type="number"
@@ -325,26 +460,53 @@ function StudentModal({
               onChange={(e) => setForm({ ...form, grau: parseInt(e.target.value || '0') })}
             />
           </Field>
-          <Field label="Modalidade">
-            <select
-              className="select"
-              value={form.modalidade}
-              onChange={(e) =>
-                setForm({ ...form, modalidade: e.target.value as Modalidade })
-              }
-            >
-              {MODALIDADES.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
+
+          <Field label="Modalidades" full>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {MODALIDADES.map((m) => {
+                const selected = (form.modalidades ?? []).includes(m);
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => {
+                      const current = form.modalidades ?? [];
+                      const next = selected
+                        ? current.filter((x) => x !== m)
+                        : [...current, m];
+                      setForm({ ...form, modalidades: next });
+                    }}
+                    className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                      selected
+                        ? m === 'Jiu-Jitsu'
+                          ? 'border-akxe-silver bg-akxe-silver/20 text-akxe-silver'
+                          : m === 'Muay Thai'
+                          ? 'border-akxe-blood bg-akxe-blood/20 text-akxe-ember'
+                          : 'border-sky-400 bg-sky-500/20 text-sky-300'
+                        : 'border-white/10 bg-akxe-steel/40 text-white/50 hover:border-white/30 hover:text-white'
+                    }`}
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        selected ? 'bg-current' : 'bg-white/20'
+                      }`}
+                    />
+                    {m}
+                  </button>
+                );
+              })}
+            </div>
+            {(form.modalidades ?? []).length === 0 && (
+              <p className="mt-1 text-xs text-akxe-blood">Selecione ao menos uma modalidade.</p>
+            )}
+            {(form.modalidades ?? []).length > 1 && (
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-akxe-silver">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-akxe-silver" />
+                Aluno pratica {(form.modalidades ?? []).length} modalidades — mensalidade é o valor total.
+              </p>
+            )}
           </Field>
-          <Field label="Responsável (se menor)">
-            <input
-              className="input"
-              value={form.responsavel ?? ''}
-              onChange={(e) => setForm({ ...form, responsavel: e.target.value })}
-            />
-          </Field>
+
           <Field label="Data de início">
             <input
               type="date"
@@ -353,6 +515,7 @@ function StudentModal({
               onChange={(e) => setForm({ ...form, dataInicio: e.target.value })}
             />
           </Field>
+
           <Field label="Status">
             <select
               className="select"
@@ -366,6 +529,7 @@ function StudentModal({
               ))}
             </select>
           </Field>
+
           <Field label="Mensalidade (R$)">
             <input
               type="number"
@@ -377,6 +541,7 @@ function StudentModal({
               }
             />
           </Field>
+
           <Field label="Dia de vencimento">
             <input
               type="number"
@@ -388,6 +553,42 @@ function StudentModal({
                 setForm({ ...form, diaVencimento: parseInt(e.target.value || '5') })
               }
             />
+          </Field>
+
+          <Field label="Aulas por semana" full>
+            <div className="flex flex-wrap items-center gap-2">
+              {[2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setForm({ ...form, aulasPorSemana: n })}
+                  className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                    form.aulasPorSemana === n
+                      ? 'border-akxe-blood bg-akxe-blood/20 text-akxe-ember'
+                      : 'border-white/10 bg-akxe-steel/40 text-white/50 hover:border-white/30 hover:text-white'
+                  }`}
+                >
+                  {n}×
+                </button>
+              ))}
+              <input
+                type="number"
+                min={1}
+                max={14}
+                className="input w-24"
+                placeholder="Outro"
+                value={form.aulasPorSemana && ![2, 3, 4, 5].includes(form.aulasPorSemana) ? form.aulasPorSemana : ''}
+                onChange={(e) => {
+                  const v = parseInt(e.target.value);
+                  if (!isNaN(v) && v > 0) setForm({ ...form, aulasPorSemana: v });
+                }}
+              />
+              {form.aulasPorSemana && (
+                <span className="text-sm text-white/50">
+                  {form.aulasPorSemana} aula{form.aulasPorSemana > 1 ? 's' : ''} por semana
+                </span>
+              )}
+            </div>
           </Field>
         </div>
 

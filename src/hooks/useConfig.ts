@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { API_BASE } from '../lib/api';
 
 interface Config {
   whatsapp_professor?: string;
@@ -9,7 +10,7 @@ export function useConfig(): Config {
   const [config, setConfig] = useState<Config>({});
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/config')
+    fetch(`${API_BASE}/api/config`)
       .then((r) => (r.ok ? r.json() : {}))
       .then(setConfig)
       .catch(() => {});

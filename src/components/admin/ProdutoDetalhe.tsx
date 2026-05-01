@@ -14,9 +14,10 @@ import {
 import { useAuthStore } from '../../store/authStore';
 import { CATEGORIAS_PRODUTO, formatCategoria } from '../../constants';
 import type { Produto, ProdutoRascunho } from '../../lib/produto';
+import { API_BASE } from '../../lib/api';
 
-const API = 'http://localhost:8000/api/produtos';
-const UPLOAD_API = 'http://localhost:8000/api/uploads';
+const API = `${API_BASE}/api/produtos`;
+const UPLOAD_API = `${API_BASE}/api/uploads`;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 interface Props {

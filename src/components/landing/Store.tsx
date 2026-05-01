@@ -4,6 +4,7 @@ import { ShoppingBag } from 'lucide-react';
 import { fadeUp, stagger, inViewOnce } from './motionPresets';
 import { useConfig, buildWhatsAppLink } from '../../hooks/useConfig';
 import { formatCategoria, formatBRL } from '../../constants';
+import { API_BASE } from '../../lib/api';
 
 interface Produto {
   id: string;
@@ -31,7 +32,7 @@ const Store = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/produtos?disponivel_only=true')
+    fetch(`${API_BASE}/api/produtos?disponivel_only=true`)
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setProducts(Array.isArray(data) ? data : []))
       .catch(() => setProducts([]))

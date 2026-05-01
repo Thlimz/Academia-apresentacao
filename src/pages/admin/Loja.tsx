@@ -15,8 +15,9 @@ import { useConfig, buildWhatsAppLink } from '../../hooks/useConfig';
 import ProdutoDetalhe from '../../components/admin/ProdutoDetalhe';
 import { CATEGORIAS_PRODUTO, formatCategoria, formatBRL } from '../../constants';
 import type { Produto } from '../../lib/produto';
+import { API_BASE } from '../../lib/api';
 
-const API = 'http://localhost:8000/api/produtos';
+const API = `${API_BASE}/api/produtos`;
 
 const Loja = () => {
   const [produtos, setProdutos] = useState<Produto[]>([]);

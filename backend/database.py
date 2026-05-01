@@ -1,9 +1,23 @@
 import os
+from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./axke.db")
+
+def _resolve_db_url() -> str:
+    url = os.getenv("DATABASE_URL")
+    if url:
+        return url
+    local = Path("./axke.db").resolve()
+    try:
+        local.touch(exist_ok=True)
+        return f"sqlite:///{local}"
+    except (PermissionError, OSError):
+        return "sqlite:////tmp/axke.db"
+
+
+DATABASE_URL = _resolve_db_url()
 
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 

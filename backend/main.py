@@ -54,28 +54,35 @@ def _migrate_columns():
             )
         )
 
-# Diretório onde os uploads de imagens são salvos.
-UPLOADS_DIR = Path(__file__).parent / "uploads"
-UPLOADS_DIR.mkdir(exist_ok=True)
+def _mkdir_safe(path: Path) -> Path:
+    """Cria diretório; se o path for somente leitura (ex.: Vercel), usa /tmp."""
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+    except (PermissionError, OSError):
+        fallback = Path("/tmp") / path.name
+        fallback.mkdir(parents=True, exist_ok=True)
+        return fallback
 
-# Logging estruturado em logs/app.log (rotativo)
-LOGS_DIR = Path(__file__).parent.parent / "logs"
-LOGS_DIR.mkdir(exist_ok=True)
+UPLOADS_DIR = _mkdir_safe(Path(__file__).parent / "uploads")
+LOGS_DIR = _mkdir_safe(Path(__file__).parent.parent / "logs")
 
 logger = logging.getLogger("fight_page")
 if not logger.handlers:
     logger.setLevel(logging.INFO)
-    _handler = RotatingFileHandler(
-        LOGS_DIR / "app.log",
-        maxBytes=2 * 1024 * 1024,
-        backupCount=5,
-        encoding="utf-8",
-    )
-    _handler.setFormatter(
-        logging.Formatter("%(asctime)s | %(levelname)s | %(name)s | %(message)s")
-    )
-    logger.addHandler(_handler)
-    # Também imprime no console em dev
+    try:
+        _handler = RotatingFileHandler(
+            LOGS_DIR / "app.log",
+            maxBytes=2 * 1024 * 1024,
+            backupCount=5,
+            encoding="utf-8",
+        )
+        _handler.setFormatter(
+            logging.Formatter("%(asctime)s | %(levelname)s | %(name)s | %(message)s")
+        )
+        logger.addHandler(_handler)
+    except (PermissionError, OSError):
+        pass
     _console = logging.StreamHandler()
     _console.setFormatter(logging.Formatter("[%(levelname)s] %(message)s"))
     logger.addHandler(_console)

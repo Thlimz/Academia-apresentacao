@@ -24,8 +24,16 @@ from sqlalchemy.orm import Session
 from datetime import timedelta, date
 from typing import List
 
-from . import models, schemas, auth, database
-from .database import engine, get_db, SessionLocal
+if __package__:
+    # Imported as part of the 'backend' package (local dev / uvicorn backend.main:app)
+    from . import models, schemas, auth, database
+    from .database import engine, get_db, SessionLocal
+else:
+    # Imported directly by Vercel (experimentalServices entrypoint)
+    import sys as _sys
+    _sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))))
+    from backend import models, schemas, auth, database
+    from backend.database import engine, get_db, SessionLocal
 
 
 def _migrate_columns():

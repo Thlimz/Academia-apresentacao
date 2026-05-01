@@ -9,7 +9,8 @@ def _resolve_db_url() -> str:
     url = os.getenv("DATABASE_URL")
     if url:
         return url
-    local = Path("./axke.db").resolve()
+    # Use backend/ directory so path is stable regardless of CWD
+    local = Path(__file__).parent / "axke.db"
     try:
         local.touch(exist_ok=True)
         return f"sqlite:///{local}"

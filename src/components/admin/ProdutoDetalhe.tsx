@@ -11,6 +11,7 @@ import {
   Upload,
   Loader2,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { CATEGORIAS_PRODUTO, formatCategoria } from '../../constants';
 import type { Produto, ProdutoRascunho } from '../../lib/produto';
@@ -28,8 +29,15 @@ interface Props {
 }
 
 const ProdutoDetalhe = ({ produto, onClose, onSaved, onDeleted }: Props) => {
+  const navigate = useNavigate();
   const token = useAuthStore((s) => s.token);
+  const setToken = useAuthStore((s) => s.setToken);
   const isCreating = !produto || !produto.id;
+
+  const handleUnauthorized = () => {
+    setToken(null);
+    navigate('/login', { state: { from: '/admin/loja' }, replace: true });
+  };
   const [form, setForm] = useState<ProdutoRascunho>({
     nome: '',
     categoria: 'kimono',
@@ -149,6 +157,7 @@ const ProdutoDetalhe = ({ produto, onClose, onSaved, onDeleted }: Props) => {
         },
         body: JSON.stringify(payload),
       });
+      if (r.status === 401) { handleUnauthorized(); return; }
       if (!r.ok) throw new Error(`Servidor respondeu ${r.status}`);
       const saved = await r.json();
       onSaved(saved, { created: isCreating });
@@ -167,6 +176,7 @@ const ProdutoDetalhe = ({ produto, onClose, onSaved, onDeleted }: Props) => {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (r.status === 401) { handleUnauthorized(); return; }
       if (!r.ok) throw new Error(`Servidor respondeu ${r.status}`);
       onDeleted(produto!.id!);
     } catch (err: unknown) {

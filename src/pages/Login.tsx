@@ -3,6 +3,8 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowRight, Lock, User as UserIcon, AlertCircle } from 'lucide-react';
 import { LOGIN_HINT, LOGIN_PATTERN, login, logout } from '../lib/auth';
 import { LogoImage } from '../components/Logo';
+import { useAuthStore } from '../store/authStore';
+import { API_BASE } from '../lib/api';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -11,27 +13,40 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const setToken = useAuthStore((s) => s.setToken);
+
   const from =
     (location.state as { from?: string } | null)?.from ?? '/admin/dashboard';
 
   // Sempre destrói a sessão ao carregar a página de login
-  // Garante que login e senha sejam obrigatórios a cada acesso
   useEffect(() => {
     logout();
-  }, []);
+    setToken(null);
+  }, [setToken]);
 
   const handle = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    // Simula um pequeno delay para feedback visual
     await new Promise((r) => setTimeout(r, 300));
     const user = login(form.login, form.senha);
-    setLoading(false);
     if (!user) {
+      setLoading(false);
       setError('Login ou senha incorretos. Tente novamente.');
       return;
     }
+    // Obtém JWT do backend para chamadas autenticadas da API
+    try {
+      const body = new URLSearchParams({ username: form.login, password: form.senha });
+      const r = await fetch(`${API_BASE}/api/auth/token`, { method: 'POST', body });
+      if (r.ok) {
+        const { access_token } = await r.json();
+        setToken(access_token);
+      }
+    } catch {
+      // Backend indisponível — segue sem JWT (funcionalidades de loja ficam bloqueadas)
+    }
+    setLoading(false);
     navigate(from, { replace: true });
   };
 

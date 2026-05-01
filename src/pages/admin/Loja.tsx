@@ -10,6 +10,7 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { useConfig, buildWhatsAppLink } from '../../hooks/useConfig';
 import ProdutoDetalhe from '../../components/admin/ProdutoDetalhe';
@@ -20,6 +21,7 @@ import { API_BASE } from '../../lib/api';
 const API = `${API_BASE}/api/produtos`;
 
 const Loja = () => {
+  const navigate = useNavigate();
   const [produtos, setProdutos] = useState<Produto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,13 +30,20 @@ const Loja = () => {
   const [editing, setEditing] = useState<Produto | null>(null);
   const [creating, setCreating] = useState(false);
   const token = useAuthStore((s) => s.token);
+  const setToken = useAuthStore((s) => s.setToken);
   const { whatsapp_professor } = useConfig();
+
+  const handleUnauthorized = useCallback(() => {
+    setToken(null);
+    navigate('/login', { state: { from: '/admin/loja' }, replace: true });
+  }, [setToken, navigate]);
 
   const fetchProdutos = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const r = await fetch(API, { headers: { Authorization: `Bearer ${token}` } });
+      if (r.status === 401) { handleUnauthorized(); return; }
       if (!r.ok) throw new Error(`Servidor respondeu ${r.status}`);
       setProdutos(await r.json());
     } catch (err: unknown) {
@@ -42,7 +51,7 @@ const Loja = () => {
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, handleUnauthorized]);
 
   useEffect(() => {
     fetchProdutos();

@@ -400,24 +400,27 @@ def cron_avisos_mensalidade():
         db.close()
 
 
-scheduler = BackgroundScheduler(timezone="America/Sao_Paulo")
-scheduler.add_job(
-    cron_inadimplencia_mensal,
-    trigger="cron",
-    day=1,
-    hour=6,
-    minute=0,
-    id="inadimplencia_mensal",
-    replace_existing=True,
-)
-scheduler.add_job(
-    cron_avisos_mensalidade,
-    trigger="cron",
-    hour=9,
-    minute=0,
-    id="avisos_mensalidade",
-    replace_existing=True,
-)
+try:
+    scheduler = BackgroundScheduler(timezone="America/Sao_Paulo")
+    scheduler.add_job(
+        cron_inadimplencia_mensal,
+        trigger="cron",
+        day=1,
+        hour=6,
+        minute=0,
+        id="inadimplencia_mensal",
+        replace_existing=True,
+    )
+    scheduler.add_job(
+        cron_avisos_mensalidade,
+        trigger="cron",
+        hour=9,
+        minute=0,
+        id="avisos_mensalidade",
+        replace_existing=True,
+    )
+except Exception:
+    scheduler = None
 
 
 app = FastAPI(title="Fight Page API", description="API para gestão de alunos e leads")
@@ -425,14 +428,17 @@ app = FastAPI(title="Fight Page API", description="API para gestão de alunos e 
 
 @app.on_event("startup")
 def _startup():
-    if not scheduler.running:
-        scheduler.start()
-    logger.info("API iniciada. Scheduler rodando.")
+    if scheduler and not scheduler.running:
+        try:
+            scheduler.start()
+        except Exception:
+            logger.warning("Scheduler não pôde ser iniciado — continuando sem ele.")
+    logger.info("API iniciada.")
 
 
 @app.on_event("shutdown")
 def _shutdown():
-    if scheduler.running:
+    if scheduler and scheduler.running:
         scheduler.shutdown(wait=False)
     logger.info("API encerrada.")
 

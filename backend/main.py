@@ -10,6 +10,7 @@ import secrets
 
 try:
     import requests as _requests
+
     _REQUESTS_OK = True
 except ImportError:
     _REQUESTS_OK = False
@@ -26,13 +27,19 @@ from typing import List
 
 if __package__:
     # Imported as part of the 'backend' package (local dev / uvicorn backend.main:app)
-    from . import models, schemas, auth, database
+    from . import models, schemas, auth
     from .database import engine, get_db, SessionLocal
 else:
     # Imported directly by Vercel (experimentalServices entrypoint)
     import sys as _sys
-    _sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))))
-    from backend import models, schemas, auth, database
+
+    _sys.path.insert(
+        0,
+        __import__("os").path.dirname(
+            __import__("os").path.dirname(__import__("os").path.abspath(__file__))
+        ),
+    )
+    from backend import models, schemas, auth
     from backend.database import engine, get_db, SessionLocal
 
 
@@ -62,6 +69,7 @@ def _migrate_columns():
             )
         )
 
+
 def _mkdir_safe(path: Path) -> Path:
     """Cria diretório; se o path for somente leitura (ex.: Vercel), usa /tmp."""
     try:
@@ -71,6 +79,7 @@ def _mkdir_safe(path: Path) -> Path:
         fallback = Path("/tmp") / path.name
         fallback.mkdir(parents=True, exist_ok=True)
         return fallback
+
 
 UPLOADS_DIR = _mkdir_safe(Path(__file__).parent / "uploads")
 LOGS_DIR = _mkdir_safe(Path(__file__).parent.parent / "logs")
@@ -442,11 +451,16 @@ def _shutdown():
         scheduler.shutdown(wait=False)
     logger.info("API encerrada.")
 
+
 # `LIMITES_TURMA` foi migrado para a tabela `turmas` no DB.
 # Helper para obter pendentes + limite de uma turma específica.
 def _ocupacao_turma(db: Session, turma_nome: str):
     """Devolve (limite, pendentes, cheia) para a turma. None se turma não existe."""
-    t = db.query(models.Turma).filter(models.Turma.nome == turma_nome, models.Turma.ativa == True).first()  # noqa: E712
+    t = (
+        db.query(models.Turma)
+        .filter(models.Turma.nome == turma_nome, models.Turma.ativa == True)
+        .first()
+    )  # noqa: E712
     if not t:
         return None
     pendentes = (
@@ -462,10 +476,13 @@ def _ocupacao_turma(db: Session, turma_nome: str):
         "cheia": pendentes >= t.limite_alunos,
     }
 
+
 # CORS: localhost para dev + *.vercel.app para produção.
 # Para domínio customizado, defina APP_CORS_ORIGIN=https://seu-dominio.com
 _extra_origin = os.getenv("APP_CORS_ORIGIN", "")
-_cors_regex = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[\w-]+\.vercel\.app$"
+_cors_regex = (
+    r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[\w-]+\.vercel\.app$"
+)
 if _extra_origin:
     _escaped = re.escape(_extra_origin)
     _cors_regex = _cors_regex + f"|^{_escaped}$"
@@ -527,7 +544,9 @@ async def upload_image(
     filepath = UPLOADS_DIR / filename
     filepath.write_bytes(contents)
 
-    base = os.getenv("APP_BASE_URL", f"http://localhost:{os.getenv('APP_PORT', '8000')}")
+    base = os.getenv(
+        "APP_BASE_URL", f"http://localhost:{os.getenv('APP_PORT', '8000')}"
+    )
     return {
         "url": f"{base}/uploads/{filename}",
         "filename": filename,
@@ -547,11 +566,14 @@ def get_public_config():
         "whatsapp_professor": os.getenv("WHATSAPP_PROFESSOR", ""),
     }
 
+
 # =======================
 # AUTH ROUTES
 # =======================
 @app.post("/api/auth/token", response_model=schemas.Token)
-async def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+async def login_for_access_token(
+    form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
+):
     user = auth.authenticate_user(db, form_data.username, form_data.password)
     if not user:
         raise HTTPException(
@@ -564,6 +586,7 @@ async def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(
         data={"sub": user.username}, expires_delta=access_token_expires
     )
     return {"access_token": access_token, "token_type": "bearer"}
+
 
 @app.get("/api/auth/me", response_model=schemas.User)
 def me(current_user: models.User = Depends(auth.get_current_active_user)):
@@ -580,7 +603,9 @@ def change_password(
     if not auth.verify_password(body.current_password, current_user.hashed_password):
         raise HTTPException(status_code=400, detail="Senha atual incorreta")
     if len(body.new_password) < 6:
-        raise HTTPException(status_code=400, detail="Nova senha precisa ter ao menos 6 caracteres")
+        raise HTTPException(
+            status_code=400, detail="Nova senha precisa ter ao menos 6 caracteres"
+        )
     current_user.hashed_password = auth.get_password_hash(body.new_password)
     current_user.must_change_password = False
     db.commit()
@@ -613,7 +638,9 @@ def create_user(
         raise HTTPException(status_code=400, detail="Username já existe")
     senha = body.password if body.password else secrets.token_urlsafe(8)
     if len(senha) < 6:
-        raise HTTPException(status_code=400, detail="Senha provisória precisa ter ao menos 6 caracteres")
+        raise HTTPException(
+            status_code=400, detail="Senha provisória precisa ter ao menos 6 caracteres"
+        )
     db_user = models.User(
         username=body.username,
         hashed_password=auth.get_password_hash(senha),
@@ -627,7 +654,9 @@ def create_user(
     return {"username": db_user.username, "senha_provisoria": senha}
 
 
-@app.post("/api/users/{user_id}/reset-password", response_model=schemas.ResetPasswordResponse)
+@app.post(
+    "/api/users/{user_id}/reset-password", response_model=schemas.ResetPasswordResponse
+)
 def reset_user_password(
     user_id: str,
     db: Session = Depends(get_db),
@@ -655,17 +684,24 @@ def deactivate_user(
     if not target:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
     if target.id == current_user.id:
-        raise HTTPException(status_code=400, detail="Não é possível desativar o próprio usuário")
+        raise HTTPException(
+            status_code=400, detail="Não é possível desativar o próprio usuário"
+        )
     target.is_active = False
     db.commit()
     logger.info(f"usuário {target.username} desativado por {current_user.username}")
     return {"ok": True}
 
+
 # =======================
 # ALUNOS ROUTES
 # =======================
 @app.post("/api/alunos")
-def create_aluno(aluno: schemas.AlunoCreate, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_active_user)):
+def create_aluno(
+    aluno: schemas.AlunoCreate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_active_user),
+):
     db_aluno = models.Aluno(
         nome=aluno.nome,
         comparecimento_aulas=aluno.comparecimento_aulas,
@@ -683,13 +719,25 @@ def create_aluno(aluno: schemas.AlunoCreate, db: Session = Depends(get_db), curr
     db.refresh(db_aluno)
     return _serialize_aluno(db_aluno)
 
+
 @app.get("/api/alunos")
-def read_alunos(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_active_user)):
+def read_alunos(
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_active_user),
+):
     alunos = db.query(models.Aluno).offset(skip).limit(limit).all()
     return [_serialize_aluno(a) for a in alunos]
 
+
 @app.put("/api/alunos/{aluno_id}")
-def update_aluno(aluno_id: str, aluno_update: schemas.AlunoUpdate, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_active_user)):
+def update_aluno(
+    aluno_id: str,
+    aluno_update: schemas.AlunoUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_active_user),
+):
     db_aluno = db.query(models.Aluno).filter(models.Aluno.id == aluno_id).first()
     if not db_aluno:
         raise HTTPException(status_code=404, detail="Aluno não encontrado")
@@ -702,8 +750,13 @@ def update_aluno(aluno_id: str, aluno_update: schemas.AlunoUpdate, db: Session =
     db.refresh(db_aluno)
     return _serialize_aluno(db_aluno)
 
+
 @app.delete("/api/alunos/{aluno_id}")
-def delete_aluno(aluno_id: str, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_active_user)):
+def delete_aluno(
+    aluno_id: str,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_active_user),
+):
     db_aluno = db.query(models.Aluno).filter(models.Aluno.id == aluno_id).first()
     if not db_aluno:
         raise HTTPException(status_code=404, detail="Aluno não encontrado")
@@ -803,7 +856,11 @@ def delete_participacao(
 
 
 @app.post("/api/alunos/{aluno_id}/checkin")
-def checkin_aluno(aluno_id: str, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_active_user)):
+def checkin_aluno(
+    aluno_id: str,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_active_user),
+):
     db_aluno = db.query(models.Aluno).filter(models.Aluno.id == aluno_id).first()
     if not db_aluno:
         raise HTTPException(status_code=404, detail="Aluno não encontrado")
@@ -811,6 +868,7 @@ def checkin_aluno(aluno_id: str, db: Session = Depends(get_db), current_user: mo
     db.commit()
     db.refresh(db_aluno)
     return {"ok": True, "novo_comparecimento": db_aluno.comparecimento_aulas}
+
 
 # =======================
 # LEADS ROUTES
@@ -910,7 +968,9 @@ def trigger_cron_avisos(
     current_user: models.User = Depends(auth.get_current_active_user),
 ):
     """Roda o cron de avisos de mensalidade manualmente. Útil pra teste."""
-    logger.info(f"cron avisos mensalidade disparado manualmente por {current_user.username}")
+    logger.info(
+        f"cron avisos mensalidade disparado manualmente por {current_user.username}"
+    )
     cron_avisos_mensalidade()
     return {"ok": True}
 
@@ -925,7 +985,9 @@ def scheduler_status(
         "jobs": [
             {
                 "id": j.id,
-                "next_run_time": j.next_run_time.isoformat() if j.next_run_time else None,
+                "next_run_time": (
+                    j.next_run_time.isoformat() if j.next_run_time else None
+                ),
                 "trigger": str(j.trigger),
             }
             for j in scheduler.get_jobs()
@@ -1251,14 +1313,30 @@ def deactivate_turma(
     logger.info(f"turma '{db_t.nome}' desativada por {current_user.username}")
     return {"ok": True}
 
+
 @app.get("/api/experimentais", response_model=List[schemas.LeadExperimental])
-def read_leads(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_active_user)):
+def read_leads(
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_active_user),
+):
     leads = db.query(models.LeadExperimental).offset(skip).limit(limit).all()
     return leads
 
+
 @app.put("/api/experimentais/{lead_id}/status", response_model=schemas.LeadExperimental)
-def update_lead_status(lead_id: str, update: schemas.LeadExperimentalUpdate, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_active_user)):
-    db_lead = db.query(models.LeadExperimental).filter(models.LeadExperimental.id == lead_id).first()
+def update_lead_status(
+    lead_id: str,
+    update: schemas.LeadExperimentalUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_active_user),
+):
+    db_lead = (
+        db.query(models.LeadExperimental)
+        .filter(models.LeadExperimental.id == lead_id)
+        .first()
+    )
     if not db_lead:
         raise HTTPException(status_code=404, detail="Lead não encontrado")
     if update.aula_marcada is not None:

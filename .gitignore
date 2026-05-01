@@ -10,3 +10,14 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 *.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+*.db
+*.sqlite3

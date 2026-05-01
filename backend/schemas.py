@@ -2,14 +2,17 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime
 
+
 # =======================
 # USER SCHEMAS
 # =======================
 class UserBase(BaseModel):
     username: str
 
+
 class UserCreate(UserBase):
     password: str
+
 
 class User(UserBase):
     id: str
@@ -19,14 +22,18 @@ class User(UserBase):
     class Config:
         from_attributes = True
 
+
 class ChangePasswordRequest(BaseModel):
     current_password: str
     new_password: str
 
+
 class ResetPasswordResponse(BaseModel):
     """Devolvida quando o admin reseta a senha de outro usuário."""
+
     username: str
     senha_provisoria: str
+
 
 # =======================
 # AUTH SCHEMAS
@@ -35,8 +42,10 @@ class Token(BaseModel):
     access_token: str
     token_type: str
 
+
 class TokenData(BaseModel):
     username: Optional[str] = None
+
 
 # =======================
 # ALUNO SCHEMAS
@@ -47,8 +56,10 @@ class CompeticaoBase(BaseModel):
     local: str
     inscrito: bool = False
 
+
 class CompeticaoCreate(CompeticaoBase):
     pass
+
 
 class CompeticaoUpdate(BaseModel):
     nome: Optional[str] = None
@@ -56,12 +67,14 @@ class CompeticaoUpdate(BaseModel):
     local: Optional[str] = None
     inscrito: Optional[bool] = None
 
+
 class Competicao(CompeticaoBase):
     id: str
     aluno_id: str
 
     class Config:
         from_attributes = True
+
 
 class AlunoBase(BaseModel):
     nome: str
@@ -75,8 +88,10 @@ class AlunoBase(BaseModel):
     whatsapp: Optional[str] = None
     dia_vencimento: Optional[int] = Field(None, ge=1, le=31)
 
+
 class AlunoCreate(AlunoBase):
     pass
+
 
 class AlunoUpdate(BaseModel):
     nome: Optional[str] = None
@@ -90,17 +105,20 @@ class AlunoUpdate(BaseModel):
     whatsapp: Optional[str] = None
     dia_vencimento: Optional[int] = Field(None, ge=1, le=31)
 
+
 class ParticipacaoFlat(BaseModel):
     """Achatado: junta Participacao + Campeonato para o frontend renderizar
     direto sem precisar joinar duas listas."""
-    id: str            # participacao.id
+
+    id: str  # participacao.id
     aluno_id: str
     campeonato_id: str
     inscrito: bool
-    nome: str          # campeonato.nome
-    data: str          # campeonato.data
+    nome: str  # campeonato.nome
+    data: str  # campeonato.data
     local: str = ""
     federacao: str = ""
+
 
 class Aluno(AlunoBase):
     id: str
@@ -111,6 +129,7 @@ class Aluno(AlunoBase):
     class Config:
         from_attributes = True
 
+
 # =======================
 # LEAD EXPERIMENTAL SCHEMAS
 # =======================
@@ -119,13 +138,16 @@ class LeadExperimentalBase(BaseModel):
     telefone: str
     turma_desejada: str
 
+
 class LeadExperimentalCreate(LeadExperimentalBase):
     pass
+
 
 class LeadExperimentalUpdate(BaseModel):
     status: Optional[str] = None
     aula_marcada: Optional[bool] = None
     presenca: Optional[bool] = None
+
 
 class LeadExperimental(LeadExperimentalBase):
     id: str
@@ -137,13 +159,15 @@ class LeadExperimental(LeadExperimentalBase):
     class Config:
         from_attributes = True
 
+
 # =======================
 # TURMA SCHEMAS
 # =======================
 class HorarioAula(BaseModel):
     dia_semana: str  # segunda | terca | quarta | quinta | sexta | sabado | domingo
-    inicio: str      # HH:MM
-    fim: str         # HH:MM
+    inicio: str  # HH:MM
+    fim: str  # HH:MM
+
 
 class TurmaBase(BaseModel):
     nome: str
@@ -152,8 +176,10 @@ class TurmaBase(BaseModel):
     horarios: List[HorarioAula] = []
     ativa: bool = True
 
+
 class TurmaCreate(TurmaBase):
     pass
+
 
 class TurmaUpdate(BaseModel):
     nome: Optional[str] = None
@@ -161,6 +187,7 @@ class TurmaUpdate(BaseModel):
     limite_alunos: Optional[int] = None
     horarios: Optional[List[HorarioAula]] = None
     ativa: Optional[bool] = None
+
 
 class Turma(TurmaBase):
     id: str
@@ -185,8 +212,10 @@ class CampeonatoBase(BaseModel):
     descricao: str = ""
     ativo: bool = True
 
+
 class CampeonatoCreate(CampeonatoBase):
     pass
+
 
 class CampeonatoUpdate(BaseModel):
     nome: Optional[str] = None
@@ -195,6 +224,7 @@ class CampeonatoUpdate(BaseModel):
     federacao: Optional[str] = None
     descricao: Optional[str] = None
     ativo: Optional[bool] = None
+
 
 class Campeonato(CampeonatoBase):
     id: str
@@ -207,22 +237,29 @@ class Campeonato(CampeonatoBase):
     class Config:
         from_attributes = True
 
+
 class AlunoParticipante(BaseModel):
     """Lado de Campeonato → lista de alunos vinculados."""
+
     participacao_id: str
     aluno_id: str
     aluno_nome: str
     inscrito: bool
 
+
 class ParticipacaoCreate(BaseModel):
     """Body para vincular um aluno a um campeonato (vindo do CampeonatoDetalhe)."""
+
     aluno_id: str
     inscrito: bool = False
 
+
 class ParticipacaoCreateByAluno(BaseModel):
     """Body para o aluno marcar um campeonato (vindo do AlunoDetalhe)."""
+
     campeonato_id: str
     inscrito: bool = False
+
 
 class ParticipacaoUpdate(BaseModel):
     inscrito: Optional[bool] = None
@@ -240,8 +277,10 @@ class ProdutoBase(BaseModel):
     tamanhos_disponiveis: List[str] = []
     disponivel: bool = True
 
+
 class ProdutoCreate(ProdutoBase):
     pass
+
 
 class ProdutoUpdate(BaseModel):
     nome: Optional[str] = None
@@ -251,6 +290,7 @@ class ProdutoUpdate(BaseModel):
     imagem: Optional[str] = None
     tamanhos_disponiveis: Optional[List[str]] = None
     disponivel: Optional[bool] = None
+
 
 class Produto(ProdutoBase):
     id: str

@@ -456,19 +456,27 @@ def _ocupacao_turma(db: Session, turma_nome: str):
         "cheia": pendentes >= t.limite_alunos,
     }
 
-# CORS para o frontend Vite local
-# Vite escolhe portas dinamicamente quando 5173 está ocupada (5174, 5175...);
-# em dev liberamos qualquer porta em localhost / 127.0.0.1.
+# CORS: localhost para dev + *.vercel.app para produção.
+# Para domínio customizado, defina APP_CORS_ORIGIN=https://seu-dominio.com
+_extra_origin = os.getenv("APP_CORS_ORIGIN", "")
+_cors_regex = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[\w-]+\.vercel\.app$"
+if _extra_origin:
+    _escaped = re.escape(_extra_origin)
+    _cors_regex = _cors_regex + f"|^{_escaped}$"
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_origin_regex=_cors_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # Serve uploads como arquivos estáticos em /uploads/<filename>
-app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+try:
+    app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+except Exception:
+    pass  # diretório vazio/inexistente — não impede o startup
 
 
 # =======================

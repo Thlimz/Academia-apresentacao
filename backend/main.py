@@ -102,8 +102,6 @@ _migrate_columns()
 def _seed_produtos_se_vazio():
     """Popula a loja com 3 itens iniciais na primeira execução.
     Permite que a Landing exiba algo logo após `create_all`. Idempotente."""
-    from .database import SessionLocal
-
     db = SessionLocal()
     try:
         if db.query(models.Produto).count() > 0:

@@ -69,7 +69,7 @@ export default function Location() {
             >
               {/* iframe do mapa */}
               <iframe
-                title="Mapa AKXE BJJ — travado"
+                title="Mapa Sua Academia BJJ — travado"
                 src={MAPS_EMBED}
                 className="pointer-events-none h-[420px] w-full grayscale-[30%] contrast-110 transition duration-500 group-hover:grayscale-0"
                 loading="lazy"
@@ -135,7 +135,7 @@ export default function Location() {
 
             {/* iframe interativo no modal */}
             <iframe
-              title="Mapa AKXE BJJ — expandido"
+              title="Mapa Sua Academia BJJ — expandido"
               src={MAPS_EMBED}
               className="h-[calc(100%-52px)] w-full"
               loading="lazy"

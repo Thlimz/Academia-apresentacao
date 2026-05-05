@@ -70,7 +70,7 @@ export default function Login() {
         <div className="mb-8 flex flex-col items-center">
           <LogoImage className="h-24 w-24 rounded-full drop-shadow-[0_15px_40px_rgba(255,255,255,0.15)]" />
           <h1 className="mt-4 font-display text-3xl tracking-[0.18em] leading-none">
-            <span className="text-white">AKXE</span>
+            <span className="text-white">Sua Academia</span>
             <span className="text-akxe-blood">BJJ</span>
           </h1>
           <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.32em] text-akxe-blood">

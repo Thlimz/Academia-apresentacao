@@ -26,7 +26,7 @@ const LOGO_SRC = "/frame-and-strong-arm.webp";
  */
 export function LogoImage({
   className = "",
-  alt = "AKXE BJJ — Jiu Jitsu Academy",
+  alt = "Sua Academia BJJ — Jiu Jitsu Academy",
 }: {
   className?: string;
   alt?: string;
@@ -61,7 +61,7 @@ export default function Logo({
         <div
           className={`font-display ${s.text} leading-none tracking-[0.12em]`}
         >
-          <span className="text-white">AKXE</span>
+          <span className="text-white">Sua Academia</span>
           <span className="text-akxe-blood">BJJ</span>
         </div>
       )}
@@ -79,7 +79,7 @@ export function EagleMark({ className = "" }: { className?: string }) {
       viewBox="0 0 100 80"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      aria-label="AKXE eagle"
+      aria-label="Sua Academia eagle"
     >
       {/* Cabeça branca da águia, perfil olhando à esquerda, com 3 espinhos de plumagem na parte de trás */}
       <path
@@ -149,7 +149,7 @@ export function AkxeBadge({ className = "" }: { className?: string }) {
       viewBox="0 0 200 200"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      aria-label="AKXE BJJ — JPA — Since 2001"
+      aria-label="Sua Academia BJJ — JPA — Since 2001"
     >
       <defs>
         <radialGradient id="badgeBg" cx="50%" cy="50%" r="62%">
@@ -245,11 +245,11 @@ export function AkxeBadge({ className = "" }: { className?: string }) {
         y="146"
         textAnchor="middle"
         fontFamily="Bebas Neue, Impact, sans-serif"
-        fontSize="24"
+        fontSize="14"
         fontWeight="900"
-        letterSpacing="1.5"
+        letterSpacing="1"
       >
-        <tspan fill="#ffffff">AKXE</tspan>
+        <tspan fill="#ffffff">Sua Academia</tspan>
         <tspan fill="#c8102e">BJJ</tspan>
       </text>
     </svg>

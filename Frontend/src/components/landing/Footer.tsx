@@ -68,7 +68,7 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/40 md:flex-row">
           <p>
-            © {new Date().getFullYear()} AKXE BJJ Team — Todos os direitos
+            © {new Date().getFullYear()} Sua Academia BJJ Team — Todos os direitos
             reservados.
           </p>
           <Link to="/login" className="transition hover:text-akxe-silver">

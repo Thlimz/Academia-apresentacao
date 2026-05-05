@@ -56,7 +56,7 @@ export default function Header() {
               open ? "max-w-[200px] opacity-100 delay-100" : "max-w-0 opacity-0"
             }`}
           >
-            <span className="text-white">AKXE</span>
+            <span className="text-white">Sua Academia</span>
             <span className="text-akxe-blood">BJJ</span>
           </div>
         </a>
@@ -132,7 +132,7 @@ export default function Header() {
           <a href="#topo" className="flex items-center gap-3">
             <LogoImage className="h-10 w-10 rounded-full" />
             <div className="font-display text-xl tracking-[0.12em] leading-none">
-              <span className="text-white">AKXE</span>
+              <span className="text-white">Sua Academia</span>
               <span className="text-akxe-blood">BJJ</span>
             </div>
           </a>

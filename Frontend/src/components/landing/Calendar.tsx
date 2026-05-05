@@ -18,7 +18,7 @@ export default function Calendar() {
           <span className="section-eyebrow">Calendário</span>
           <h2 className="section-title">Próximos campeonatos</h2>
           <p className="mx-auto max-w-2xl text-white/70">
-            A AKXE está sempre representada nos principais eventos. Acompanhe o
+            A Sua Academia está sempre representada nos principais eventos. Acompanhe o
             calendário e venha competir com a equipe.
           </p>
         </div>

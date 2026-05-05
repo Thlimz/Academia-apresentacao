@@ -11,7 +11,7 @@ export default function Hero() {
       <div className="absolute inset-0">
         <img
           src="/frame-and-strong-arm.webp"
-          alt="Equipe AKXE BJJ"
+          alt="Equipe Sua Academia BJJ"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         {/* Overlay esquerda → direita para legibilidade do texto */}

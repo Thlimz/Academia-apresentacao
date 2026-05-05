@@ -9,7 +9,7 @@ export default function About() {
             <div className="absolute -inset-2 rounded-2xl bg-gradient-to-br from-akxe-silver/30 to-akxe-blood/30 blur-2xl" />
             <img
               src="/frame-and-strong-arm.webp"
-              alt="Mestre AKXE — Faixa Preta"
+              alt="Mestre Sua Academia — Faixa Preta"
               className="relative w-full rounded-2xl border border-white/10 object-cover object-top"
               style={{ aspectRatio: "4/5" }}
             />
@@ -24,7 +24,7 @@ export default function About() {
           <div>
             <span className="section-eyebrow">Sobre o Mestre</span>
             <h2 className="section-title">
-              Mestre <span className="text-akxe-blood">AKXE</span>
+              Mestre <span className="text-akxe-blood">Sua Academia</span>
             </h2>
             <p className="mb-6 text-lg text-white/80">
               <strong className="text-akxe-silver">Faixa Preta</strong> com mais
@@ -71,7 +71,7 @@ export default function About() {
         <div className="mt-24 grid gap-8 md:grid-cols-3">
           <Pillar
             title="Origem"
-            text="A AKXE nasceu da união de atletas e amigos com um propósito claro: formar campeões dentro e fora do tatame, com técnica e família."
+            text="A Sua Academia nasceu da união de atletas e amigos com um propósito claro: formar campeões dentro e fora do tatame, com técnica e família."
           />
           <Pillar
             title="Valores"

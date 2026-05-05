@@ -109,7 +109,7 @@ export default function BookingForm() {
                 Recebemos!
               </h3>
               <p className="max-w-md text-white/70">
-                Seu cadastro foi enviado para o time AKXE. Você receberá uma
+                Seu cadastro foi enviado para o time Sua Academia. Você receberá uma
                 mensagem no WhatsApp em breve para confirmar sua aula
                 experimental. <strong>OSS!</strong>
               </p>

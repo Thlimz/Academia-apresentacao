@@ -17,7 +17,7 @@ const SIZE = {
  * Servido a partir de `public/Logoakxe.png`.
  * Se o arquivo não existir, o componente cai automaticamente no SVG.
  */
-const LOGO_SRC = "/Logoakxe.png";
+const LOGO_SRC = "/frame-and-strong-arm.webp";
 
 /**
  * Componente que carrega a imagem oficial da logo AKXE BJJ.

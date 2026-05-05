@@ -10,7 +10,7 @@ export default function Hero() {
       {/* Foto da equipe — fundo principal */}
       <div className="absolute inset-0">
         <img
-          src="/equipe-akxe.png"
+          src="/frame-and-strong-arm.webp"
           alt="Equipe AKXE BJJ"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />

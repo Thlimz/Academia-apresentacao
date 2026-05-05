@@ -8,7 +8,7 @@ export default function About() {
           <div className="relative">
             <div className="absolute -inset-2 rounded-2xl bg-gradient-to-br from-akxe-silver/30 to-akxe-blood/30 blur-2xl" />
             <img
-              src="/helio_gracie_red_belt.jpg"
+              src="/frame-and-strong-arm.webp"
               alt="Mestre AKXE — Faixa Preta"
               className="relative w-full rounded-2xl border border-white/10 object-cover object-top"
               style={{ aspectRatio: "4/5" }}

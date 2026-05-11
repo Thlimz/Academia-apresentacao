@@ -34,13 +34,13 @@ const Loja = () => {
   const [editing, setEditing] = useState<Produto | null>(null);
   const [creating, setCreating] = useState(false);
   const token = useAuthStore((s) => s.token);
-  const setToken = useAuthStore((s) => s.setToken);
+  const logout = useAuthStore((s) => s.logout);
   const { whatsapp_professor } = useConfig();
 
   const handleUnauthorized = useCallback(() => {
-    setToken(null);
+    logout();
     navigate("/login", { state: { from: "/admin/loja" }, replace: true });
-  }, [setToken, navigate]);
+  }, [logout, navigate]);
 
   const fetchProdutos = useCallback(async () => {
     setLoading(true);

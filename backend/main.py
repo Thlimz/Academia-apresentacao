@@ -15,6 +15,12 @@ try:
 except ImportError:
     _REQUESTS_OK = False
 
+try:
+    import boto3
+    _BOTO3_OK = True
+except ImportError:
+    _BOTO3_OK = False
+
 from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import FastAPI, Depends, File, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -45,7 +51,7 @@ else:
 
 def _migrate_columns():
     """Adiciona colunas em tabelas existentes (SQLAlchemy `create_all` não migra).
-    Idempotente — checa via PRAGMA antes de adicionar."""
+    Idempotente — checa via PRAGMA (SQLite) ou information_schema (Postgres)."""
     migrations = [
         ("alunos", "peso_kg", "REAL"),
         ("alunos", "whatsapp", "TEXT"),
@@ -57,15 +63,24 @@ def _migrate_columns():
         ("leads_experimentais", "presenca", "BOOLEAN DEFAULT 0"),
     ]
     with engine.begin() as conn:
+        is_sqlite = engine.name == "sqlite"
         for table, column, ddl in migrations:
-            cols = {row[1] for row in conn.execute(text(f"PRAGMA table_info({table})"))}
+            if is_sqlite:
+                cols = {row[1] for row in conn.execute(text(f"PRAGMA table_info({table})"))}
+            else:
+                res = conn.execute(text(f"SELECT column_name FROM information_schema.columns WHERE table_name = '{table}'"))
+                cols = {row[0] for row in res}
+                
             if column not in cols:
+                if not is_sqlite and "BOOLEAN DEFAULT 0" in ddl:
+                    ddl = ddl.replace("DEFAULT 0", "DEFAULT false")
                 conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
+        
         # Backfill: leads concluídos legacy → presenca/aula_marcada=true
         conn.execute(
             text(
-                "UPDATE leads_experimentais SET aula_marcada = 1, presenca = 1 "
-                "WHERE status = 'concluida' AND (aula_marcada = 0 OR presenca = 0)"
+                "UPDATE leads_experimentais SET aula_marcada = TRUE, presenca = TRUE "
+                "WHERE status = 'concluida' AND (aula_marcada = FALSE OR presenca = FALSE)"
             )
         )
 
@@ -480,12 +495,20 @@ def _ocupacao_turma(db: Session, turma_nome: str):
 # CORS: localhost para dev + *.vercel.app para produção.
 # Para domínio customizado, defina APP_CORS_ORIGIN=https://seu-dominio.com
 _extra_origin = os.getenv("APP_CORS_ORIGIN", "")
-_cors_regex = (
-    r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[\w-]+\.vercel\.app$"
-)
-if _extra_origin:
-    _escaped = re.escape(_extra_origin)
-    _cors_regex = _cors_regex + f"|^{_escaped}$"
+
+if os.getenv("ENV", "").lower() in ["production", "prod"]:
+    if _extra_origin:
+        # Em produção com domínio específico, trava o CORS apenas para ele
+        _cors_regex = f"^{re.escape(_extra_origin)}$"
+    else:
+        # Fallback padrão Vercel se não informou o domínio final
+        _cors_regex = r"^https://[\w-]+\.vercel\.app$"
+else:
+    # Desenvolvimento
+    _cors_regex = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[\w-]+\.vercel\.app$"
+    if _extra_origin:
+        _escaped = re.escape(_extra_origin)
+        _cors_regex = _cors_regex + f"|^{_escaped}$"
 
 app.add_middleware(
     CORSMiddleware,
@@ -514,13 +537,44 @@ ALLOWED_IMAGE_TYPES = {
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 
 
+def _upload_to_s3(contents: bytes, filename: str, content_type: str) -> str:
+    if not _BOTO3_OK:
+        raise Exception("boto3 não instalado")
+    s3_bucket = os.getenv("S3_BUCKET_NAME")
+    s3_endpoint = os.getenv("S3_ENDPOINT_URL")
+    s3_region = os.getenv("AWS_REGION", "us-east-1")
+    
+    s3_client = boto3.client(
+        "s3",
+        endpoint_url=s3_endpoint,
+        region_name=s3_region,
+        aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID"),
+        aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY"),
+    )
+    
+    s3_client.put_object(
+        Bucket=s3_bucket,
+        Key=filename,
+        Body=contents,
+        ContentType=content_type,
+    )
+    
+    base = os.getenv("APP_BASE_URL")
+    if base:
+        return f"{base}/{filename}"
+    if s3_endpoint:
+        return f"{s3_endpoint}/{s3_bucket}/{filename}"
+    return f"https://{s3_bucket}.s3.{s3_region}.amazonaws.com/{filename}"
+
+
 @app.post("/api/uploads")
 async def upload_image(
     file: UploadFile = File(...),
     current_user: models.User = Depends(auth.get_current_active_user),
 ):
     """Recebe uma imagem do explorador de arquivos e devolve URL pública.
-    Limite: 5MB. Tipos aceitos: JPEG, PNG, WebP, GIF."""
+    Limite: 5MB. Tipos aceitos: JPEG, PNG, WebP, GIF.
+    Se S3_BUCKET_NAME estiver definido, envia para a nuvem."""
     if file.content_type not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(
             status_code=400,
@@ -541,14 +595,21 @@ async def upload_image(
 
     ext = ALLOWED_IMAGE_TYPES[file.content_type]
     filename = f"{uuid.uuid4().hex}{ext}"
-    filepath = UPLOADS_DIR / filename
-    filepath.write_bytes(contents)
+    
+    if os.getenv("S3_BUCKET_NAME"):
+        try:
+            url = _upload_to_s3(contents, filename, file.content_type)
+        except Exception as e:
+            logger.error(f"Erro S3 upload: {e}")
+            raise HTTPException(status_code=500, detail="Falha ao fazer upload para a nuvem.")
+    else:
+        filepath = UPLOADS_DIR / filename
+        filepath.write_bytes(contents)
+        base = os.getenv("APP_BASE_URL", "")
+        url = f"{base}/uploads/{filename}" if base else f"/uploads/{filename}"
 
-    base = os.getenv(
-        "APP_BASE_URL", f"http://localhost:{os.getenv('APP_PORT', '8000')}"
-    )
     return {
-        "url": f"{base}/uploads/{filename}",
+        "url": url,
         "filename": filename,
         "size": len(contents),
         "content_type": file.content_type,

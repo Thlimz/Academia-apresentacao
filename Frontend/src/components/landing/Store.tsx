@@ -28,6 +28,7 @@ const cardVariant = {
 
 const Store = () => {
   const { whatsapp_professor } = useConfig();
+  const whatsappTarget = whatsapp_professor || "5521995216834";
   const [products, setProducts] = useState<Produto[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -41,7 +42,7 @@ const Store = () => {
 
   const handleBuy = (product: Produto) => {
     const link = buildWhatsAppLink(
-      whatsapp_professor,
+      whatsappTarget,
       `Olá, mestre! Tenho interesse no produto: ${product.nome}.${
         product.tamanhos_disponiveis?.length
           ? ` Tamanhos disponíveis: ${product.tamanhos_disponiveis.join(", ")}.`
@@ -157,9 +158,9 @@ const Store = () => {
                   className="btn-primary"
                   style={{ width: "100%", marginTop: "1rem" }}
                   whileTap={{ scale: 0.96 }}
-                  disabled={!whatsapp_professor}
+                  disabled={!whatsappTarget}
                   title={
-                    !whatsapp_professor
+                    !whatsappTarget
                       ? "Aguardando configuração do servidor"
                       : undefined
                   }

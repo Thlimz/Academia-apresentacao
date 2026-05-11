@@ -20,6 +20,11 @@ def _resolve_db_url() -> str:
 
 DATABASE_URL = _resolve_db_url()
 
+# Algumas plataformas (ex: Vercel, Railway, Heroku) passam postgres:// em vez de postgresql://
+# O SQLAlchemy exige postgresql://
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
 engine = create_engine(DATABASE_URL, connect_args=connect_args)

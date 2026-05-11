@@ -31,11 +31,11 @@ interface Props {
 const ProdutoDetalhe = ({ produto, onClose, onSaved, onDeleted }: Props) => {
   const navigate = useNavigate();
   const token = useAuthStore((s) => s.token);
-  const setToken = useAuthStore((s) => s.setToken);
+  const logout = useAuthStore((s) => s.logout);
   const isCreating = !produto || !produto.id;
 
   const handleUnauthorized = () => {
-    setToken(null);
+    logout();
     navigate("/login", { state: { from: "/admin/loja" }, replace: true });
   };
   const [form, setForm] = useState<ProdutoRascunho>({
@@ -439,7 +439,7 @@ const ProdutoDetalhe = ({ produto, onClose, onSaved, onDeleted }: Props) => {
             <Field label="ou colar URL externa">
               <input
                 className="form-input"
-                type="url"
+                type="text"
                 value={form.imagem}
                 onChange={(e) => setField("imagem", e.target.value)}
                 placeholder="https://..."

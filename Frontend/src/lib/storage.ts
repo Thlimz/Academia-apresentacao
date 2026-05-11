@@ -13,13 +13,32 @@ const EMPTY: AppData = {
 
 export function loadData(): AppData {
   const raw = localStorage.getItem(KEY);
-  if (!raw) return { ...EMPTY };
-  try {
-    const parsed = JSON.parse(raw) as Partial<AppData>;
-    return { ...EMPTY, ...parsed };
-  } catch {
-    return { ...EMPTY };
+  let data: AppData = { ...EMPTY };
+  
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Partial<AppData>;
+      data = { ...EMPTY, ...parsed };
+    } catch {}
   }
+
+  // Garante que sempre existe um admin
+  if (!data.usuarios || data.usuarios.length === 0) {
+    data.usuarios = [
+      {
+        id: "usr_admin_1",
+        login: "admin",
+        senha: "123",
+        nome: "Administrador",
+        role: "admin",
+        dataCadastro: new Date().toISOString(),
+        ativo: true,
+      },
+    ];
+    saveData(data);
+  }
+
+  return data;
 }
 
 export function saveData(data: AppData) {

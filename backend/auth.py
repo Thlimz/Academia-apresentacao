@@ -12,6 +12,10 @@ from . import models
 from .database import get_db
 
 SECRET_KEY = os.getenv("SECRET_KEY", "axke-secret-key-change-in-production-please")
+
+if os.getenv("ENV", "").lower() in ["production", "prod"]:
+    if SECRET_KEY == "axke-secret-key-change-in-production-please":
+        raise RuntimeError("ATENÇÃO: Em produção (ENV=production), você deve configurar a variável SECRET_KEY! A chave atual é a padrão e vulnerável.")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "480"))
 

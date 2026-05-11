@@ -24,7 +24,8 @@ import {
 } from "lucide-react";
 import Logo from "../Logo";
 import { useData } from "../../lib/hooks";
-import { logout, useAuth } from "../../lib/auth";
+import { useAuth } from "../../lib/auth";
+import { useAuthStore } from "../../store/authStore";
 import { useEffect, useRef, useState } from "react";
 
 const NAV = [
@@ -45,6 +46,7 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const data = useData();
   const me = useAuth();
+  const logout = useAuthStore((s) => s.logout);
   const novosLeads = data.leads.filter((l) => l.status === "Novo lead").length;
   const [flash, setFlash] = useState(0);
   const [notifOpen, setNotifOpen] = useState(false);

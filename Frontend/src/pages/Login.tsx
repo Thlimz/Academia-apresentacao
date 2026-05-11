@@ -1,9 +1,10 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ArrowRight, Lock, User as UserIcon, AlertCircle } from "lucide-react";
-import { LOGIN_HINT, LOGIN_PATTERN, login, logout } from "../lib/auth";
+import { LOGIN_HINT, LOGIN_PATTERN } from "../lib/auth";
 import { LogoImage } from "../components/Logo";
 import { useAuthStore } from "../store/authStore";
+import type { Usuario } from "../lib/types";
 import { API_BASE } from "../lib/api";
 
 export default function Login() {
@@ -13,7 +14,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const setToken = useAuthStore((s) => s.setToken);
+  const logout = useAuthStore((s) => s.logout);
 
   const from =
     (location.state as { from?: string } | null)?.from ?? "/admin/dashboard";
@@ -21,39 +22,60 @@ export default function Login() {
   // Sempre destrói a sessão ao carregar a página de login
   useEffect(() => {
     logout();
-    setToken(null);
-  }, [setToken]);
+  }, [logout]);
 
   const handle = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 300));
-    const user = login(form.login, form.senha);
-    if (!user) {
-      setLoading(false);
-      setError("Login ou senha incorretos. Tente novamente.");
-      return;
-    }
-    // Obtém JWT do backend para chamadas autenticadas da API
+
     try {
+      // 1. Autentica no backend e obtém JWT
       const body = new URLSearchParams({
         username: form.login,
         password: form.senha,
       });
-      const r = await fetch(`${API_BASE}/api/auth/token`, {
+      const tokenRes = await fetch(`${API_BASE}/api/auth/token`, {
         method: "POST",
         body,
       });
-      if (r.ok) {
-        const { access_token } = await r.json();
-        setToken(access_token);
+
+      if (!tokenRes.ok) {
+        setError("Login ou senha incorretos. Tente novamente.");
+        setLoading(false);
+        return;
       }
+
+      const { access_token } = await tokenRes.json();
+
+      // 2. Busca dados do usuário autenticado
+      const meRes = await fetch(`${API_BASE}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${access_token}` },
+      });
+
+      if (meRes.ok) {
+        const backendUser = await meRes.json();
+        
+        // Mapeia o usuário do backend para a interface local
+        const usuario: Usuario = {
+          id: backendUser.id,
+          login: backendUser.username,
+          senha: "", // Nunca exposta
+          nome: backendUser.username,
+          role: "admin",
+          dataCadastro: new Date().toISOString(),
+          ativo: true,
+        };
+        
+        useAuthStore.getState().login(access_token, usuario);
+      }
+
+      setLoading(false);
+      navigate(from, { replace: true });
     } catch {
-      // Backend indisponível — segue sem JWT (funcionalidades de loja ficam bloqueadas)
+      setError("Não foi possível conectar ao servidor. Verifique se o backend está rodando.");
+      setLoading(false);
     }
-    setLoading(false);
-    navigate(from, { replace: true });
   };
 
   return (

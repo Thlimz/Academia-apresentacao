@@ -54,13 +54,13 @@ export default function Footer() {
                 (11) 99999-9999
               </a>
               <a
-                href="https://www.instagram.com/akxejacarepagua_/"
+                href="https://www.instagram.com/cztechnology.ofc/"
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-2 transition hover:text-white"
               >
                 <Instagram size={16} className="text-akxe-blood" />
-                @akxejacarepagua_
+                @cztechnology.ofc
               </a>
             </div>
           </div>

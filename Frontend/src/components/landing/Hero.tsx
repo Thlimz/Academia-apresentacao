@@ -63,11 +63,11 @@ export default function Hero() {
               Agendar Aula Experimental <ArrowRight size={18} />
             </a>
             <a
-              href="https://www.instagram.com/akxejacarepagua_/"
+              href="https://www.instagram.com/cztechnology.ofc/"
               target="_blank"
               rel="noreferrer"
-              aria-label="Instagram @akxejacarepagua_"
-              title="@akxejacarepagua_"
+              aria-label="Instagram @cztechnology.ofc"
+              title="@cztechnology.ofc"
               className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-md border border-white/20 bg-white/5 text-white backdrop-blur transition hover:border-akxe-blood hover:bg-akxe-blood/20"
             >
               <Instagram size={20} />
